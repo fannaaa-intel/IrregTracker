@@ -9,6 +9,9 @@ const sample: BackupData = {
   settings: [
     { key: 'onboarding_done', value: 'true' },
     { key: 'app_lock', value: 'true' },
+    { key: 'cycle_medicine', value: 'true' },
+    { key: 'last_backup', value: '"2026-11-01"' },
+    { key: 'backup_snoozed', value: '"2026-11-02"' },
   ],
   symptoms: [{ date: regular.starts[1], type: 'cramps' }],
   intimacy: [{ date: regular.starts[2], protection: 'protected' }],
@@ -21,7 +24,8 @@ describe('validateBackupData', () => {
   it('accepts a well-formed backup and drops device-only settings', () => {
     const data = validateBackupData(JSON.parse(JSON.stringify(sample)));
     expect(data?.periodDays).toHaveLength(regular.days.length);
-    expect(data?.settings.map((s) => s.key)).toEqual(['onboarding_done']);
+    // Her birth control answer travels; app lock and this phone's backup dates stay behind.
+    expect(data?.settings.map((s) => s.key)).toEqual(['onboarding_done', 'cycle_medicine']);
     expect(data?.symptoms).toEqual(sample.symptoms);
     expect(data?.intimacy).toEqual(sample.intimacy);
     expect(data?.mucus).toEqual(sample.mucus);

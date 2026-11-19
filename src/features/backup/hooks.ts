@@ -40,6 +40,10 @@ export function useBackup() {
         mimeType: 'application/json',
         dialogTitle: 'Save your backup',
       });
+      // The share sheet can't tell us where (or whether) she saved it, so this records the day
+      // the backup was made and handed to the share sheet.
+      await settingRepo.setLastBackup(db, todayLocal());
+      notifyDbChange();
     },
 
     /** The chosen file's text, or null if she cancelled. */
@@ -73,6 +77,8 @@ export function useBackup() {
     /** Replaces all data in one transaction, then reschedules kind notes from the restored settings. */
     restoreBackup: async (data: BackupData): Promise<void> => {
       await backupRepo.replaceAll(db, data, DEVICE_ONLY_SETTINGS);
+      // She just used a backup file, so don't ask for a new one for a while.
+      await settingRepo.setBackupSnoozed(db, todayLocal());
       notifyDbChange();
       await syncKindNotes(normalizeKindNotes(await settingRepo.getKindNotes(db))).catch(() => {
         console.warn('Kind notes could not be rescheduled after restore.');

@@ -25,6 +25,21 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 7 (Nov 19, backup reminder + birth control, branch `backup-and-medicine`, OTA on runtime 1.2.0)
+
+- JS only: no migration, no new dependency, no app.json change, so it ships with `eas update`.
+  **Keep `version` at 1.2.0** (runtime policy `appVersion`) or updates stop reaching her APK.
+- Backup reminder (`features/backup/reminder.ts`, `reminder-hooks.ts`, `BackupCard`): Home's one
+  card slot after check-in and flag. Due 30 days after the last backup, or after the first logged
+  record if she never saved one (no ask on a new install); "Not now" and a restore wait 30 days.
+  Settings → Your data shows "Last backup: …". New settings `last_backup` and `backup_snoozed`
+  are device-only (`DEVICE_ONLY_SETTINGS`). The share sheet can't report where she saved the file,
+  so `last_backup` is the day the backup was made and shared.
+- Birth control / medicine (`cycle_medicine`, travels in backups): `buildOverview({ medicine })`
+  returns `fertileStatus: { state: 'medicine' }`, `fertile: null`, `lhTesting: null`, and
+  `cyclePhase` returns null, so Home, calendar, day editor and reminders all follow. Question in
+  Settings (`MedicineCard`), under Fertile days. HEALTH_RULES.md "Medicines".
+
 ## Round 6 (Nov 19, log several days, branch `multi-day-logging`, EAS update on runtime 1.2.0)
 
 - Calendar "Log several days" (was "Add past periods"; onboarding still opens it in period mode):

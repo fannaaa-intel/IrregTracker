@@ -20,8 +20,8 @@ import type { FertileStatus } from '../logic';
 import type { TestingDays } from '../testing';
 
 type Props = {
-  /** Anything but 'learning' (Home hides the card while still learning). */
-  status: Exclude<FertileStatus, { state: 'learning' }>;
+  /** Anything but 'learning' or 'medicine' (Home hides the card then). */
+  status: Exclude<FertileStatus, { state: 'learning' } | { state: 'medicine' }>;
   /** Days to use ovulation tests this cycle (overview.lhTesting); null hides the line. */
   testing?: TestingDays | null;
   today?: LocalDate;

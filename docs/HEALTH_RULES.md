@@ -73,6 +73,11 @@ ovulation niya"), the owner asked for them. They are shown with these safeguards
   5 days; Wilcox). Negative tests are kept for her record only.
 - **Medicines.** Hormonal birth control usually stops ovulation, and some medicines change cycles;
   the card says the estimates don't apply then (she can tag such cycles "medication").
+  **Since Nov 19, 2026 the app also asks** (Settings → Birth control and medicine: "Are you using
+  hormonal birth control or a medicine that changes your cycle?", No by default, no reason asked).
+  Yes hides fertile days, ovulation, ovulation-test days, phases and their reminders, even with a
+  positive test or fertile-type discharge logged, because those signs don't mean the same thing
+  then. The next-period window, flags and check-ins stay, and nothing logged is changed.
 - **Never contraception.** Every place it appears says so. The calendar method alone has a
   typical-use failure rate of about 1 in 4 per year. Only ~30% of people have their whole fertile
   window inside the textbook days 10–17 (Wilcox 2000), which is why her own cycles are used.

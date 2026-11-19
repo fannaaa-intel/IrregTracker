@@ -9,12 +9,13 @@ import { buildOverview, type CycleOverview } from './overview';
 
 /** The same overview as useCycleOverview, read once (for work outside React, like reminders). */
 export async function loadCycleOverview(db: Db, today: LocalDate): Promise<CycleOverview> {
-  const [days, tags, confirmed, tests, mucus] = await Promise.all([
+  const [days, tags, confirmed, tests, mucus, medicine] = await Promise.all([
     periodDayRepo.listAll(db),
     cycleTagRepo.listAll(db),
     settingRepo.getConfirmedShortCycles(db),
     ovulationTestRepo.listAll(db),
     mucusRepo.listAll(db),
+    settingRepo.isCycleMedicineOn(db),
   ]);
-  return buildOverview({ days, tags, confirmed, tests, mucus }, today);
+  return buildOverview({ days, tags, confirmed, tests, mucus, medicine }, today);
 }

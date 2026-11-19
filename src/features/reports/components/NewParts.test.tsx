@@ -38,7 +38,9 @@ describe('PredictionCard when late', () => {
 describe('FertilityCard', () => {
   it('gives ranges and always says it is not contraception', async () => {
     const status = overviewOn(regular.lastStart).fertileStatus;
-    if (status.state === 'learning') throw new Error('expected an estimate');
+    if (status.state === 'learning' || status.state === 'medicine') {
+      throw new Error('expected an estimate');
+    }
     await render(<FertilityCard status={status} />);
     expect(screen.getByText(/^Likely between/)).toBeTruthy();
     expect(screen.getByText(/^Ovulation happens on one day/)).toBeTruthy();

@@ -23,11 +23,12 @@ export function useCycleOverview(today: LocalDate): CycleOverview | undefined {
   const confirmed = useLiveQuery((db) => settingRepo.getConfirmedShortCycles(db));
   const tests = useLiveQuery((db) => ovulationTestRepo.listAll(db));
   const mucus = useLiveQuery((db) => mucusRepo.listAll(db));
+  const medicine = useLiveQuery((db) => settingRepo.isCycleMedicineOn(db));
   if (days === undefined || tags === undefined || confirmed === undefined || tests === undefined) {
     return undefined;
   }
-  if (mucus === undefined) return undefined;
-  return buildOverview({ days, tags, confirmed, tests, mucus }, today);
+  if (mucus === undefined || medicine === undefined) return undefined;
+  return buildOverview({ days, tags, confirmed, tests, mucus, medicine }, today);
 }
 
 /** Whether to show possible fertile days (Settings → Fertile days). Undefined while loading. */

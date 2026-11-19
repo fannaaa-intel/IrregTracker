@@ -27,6 +27,9 @@ export function cyclePhase(
   fertility: FertileStatus,
 ): PhaseInfo | null {
   if (open === null || diffDays(today, open.start) < 0) return null;
+  // Hormonal birth control or cycle-changing medicine: the usual phases don't apply, so none is
+  // shown (bleeding on the pill, for example, isn't a menstrual phase).
+  if (fertility.state === 'medicine') return null;
   if (diffDays(open.period.end, today) >= 0) return { phase: 'menstrual', estimated: false };
   if (fertility.state !== 'shown') return { phase: 'unknown', estimated: true };
   const { ovulation } = fertility.estimate;

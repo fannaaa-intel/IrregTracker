@@ -50,12 +50,16 @@ export type FertileEstimate = {
  * - late: this cycle has gone past the usual range, so it no longer matches her history
  * - irregular: recent cycles vary by VARIATION_FLAG+ days. Calendar math would then cover most
  *   of the cycle, and guidance says it isn't suitable for irregular cycles, so none is shown.
+ * - medicine: she said she uses hormonal birth control or a medicine that changes her cycle
+ *   (Settings). Ovulation is then usually stopped or shifted, so nothing is estimated, not even
+ *   from body signs. Set by cycles/overview.ts, never by fertileStatus().
  */
 export type FertileStatus =
   | { state: 'shown'; estimate: FertileEstimate }
   | { state: 'learning' }
   | { state: 'late' }
-  | { state: 'irregular'; variation: number };
+  | { state: 'irregular'; variation: number }
+  | { state: 'medicine' };
 
 export function fertileStatus(
   history: CycleHistory,

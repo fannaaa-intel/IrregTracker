@@ -68,3 +68,17 @@ export const FERTILE_PAUSED =
   'Fertile-day estimates come back once your next period is logged, because this cycle is running longer than your usual range.';
 
 export const FERTILE_LEARNING = 'Fertile-day estimates appear once 3 complete cycles are logged.';
+
+/** Settings question (docs/HEALTH_RULES.md "Medicines"). Neutral: no reason is asked. */
+export const MEDICINE_QUESTION =
+  'Are you using hormonal birth control or a medicine that changes your cycle?';
+
+export const MEDICINE_ON =
+  "Fertile days, ovulation and cycle phases are hidden. Hormonal birth control and some medicines stop or shift ovulation, so estimates from your past cycles wouldn't fit. Your next-period window still shows.";
+
+export const MEDICINE_OFF =
+  'If you start one, choose Yes and the app stops estimating fertile days and phases.';
+
+/** Under the Fertile days switch while the answer above is Yes. */
+export const MEDICINE_HIDES_FERTILE =
+  'Not shown while you use birth control or medicine that changes your cycle.';

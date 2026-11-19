@@ -11,6 +11,10 @@ const APP_LOCK = 'app_lock'; // device-only: never in backups (features/backup/f
 const FERTILE_DAYS = 'fertile_days';
 const CYCLE_REMINDERS = 'cycle_reminders';
 const LH_TEST_REMINDERS = 'lh_test_reminders';
+const CYCLE_MEDICINE = 'cycle_medicine';
+// Device-only (features/backup/format.ts): they describe this phone, not her cycles.
+const LAST_BACKUP = 'last_backup';
+const BACKUP_SNOOZED = 'backup_snoozed';
 
 /** `time` is 'surprise' or an hour of day (0–23). */
 export type StoredKindNotes = { enabled: boolean; time: 'surprise' | number };
@@ -126,4 +130,39 @@ export const settingRepo = {
   async setLhReminders(db: Db, on: boolean): Promise<void> {
     await writeJson(db, LH_TEST_REMINDERS, on);
   },
+
+  /**
+   * She uses hormonal birth control or a medicine that changes her cycle: fertile days,
+   * ovulation and phases are then hidden. Off unless she says yes.
+   */
+  async isCycleMedicineOn(db: Db): Promise<boolean> {
+    return (await readJson(db, CYCLE_MEDICINE)) === true;
+  },
+
+  async setCycleMedicine(db: Db, on: boolean): Promise<void> {
+    await writeJson(db, CYCLE_MEDICINE, on);
+  },
+
+  /** The day a backup was last saved on this phone, or null. */
+  async getLastBackup(db: Db): Promise<LocalDate | null> {
+    return readDate(db, LAST_BACKUP);
+  },
+
+  async setLastBackup(db: Db, date: LocalDate): Promise<void> {
+    await writeJson(db, LAST_BACKUP, date);
+  },
+
+  /** The day the backup reminder was last put off ("Not now", or a restore), or null. */
+  async getBackupSnoozed(db: Db): Promise<LocalDate | null> {
+    return readDate(db, BACKUP_SNOOZED);
+  },
+
+  async setBackupSnoozed(db: Db, date: LocalDate): Promise<void> {
+    await writeJson(db, BACKUP_SNOOZED, date);
+  },
 };
+
+async function readDate(db: Db, key: string): Promise<LocalDate | null> {
+  const value = await readJson(db, key);
+  return typeof value === 'string' && isLocalDate(value) ? value : null;
+}

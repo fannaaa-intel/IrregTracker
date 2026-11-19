@@ -24,7 +24,8 @@ describe('AppLockCard', () => {
 describe('YourDataCard', () => {
   it('offers backup, restore and delete', async () => {
     const handlers = { onSaveBackup: jest.fn(), onRestore: jest.fn(), onDeleteAll: jest.fn() };
-    await render(<YourDataCard {...handlers} />);
+    await render(<YourDataCard lastBackup="Last backup: Oct 16, 34 days ago" {...handlers} />);
+    expect(screen.getByText('Last backup: Oct 16, 34 days ago')).toBeTruthy();
     await fireEvent.press(screen.getByText('Save a backup'));
     await fireEvent.press(screen.getByText('Restore a backup'));
     await fireEvent.press(screen.getByText('Delete all data'));

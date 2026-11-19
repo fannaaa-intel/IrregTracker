@@ -7,6 +7,8 @@ import { Card } from '@/components/Card';
 import { DriftBlob } from '@/components/DriftBlob';
 import { FadeIn } from '@/components/FadeIn';
 import { Flower } from '@/components/Ornaments';
+import { BackupCard } from '@/features/backup/components/BackupCard';
+import { useBackupReminder } from '@/features/backup/reminder-hooks';
 import { CheckInCard } from '@/features/checkins/components/CheckInCard';
 import { useCheckIn } from '@/features/checkins/hooks';
 import { CycleRing } from '@/features/cycles/components/CycleRing';
@@ -30,8 +32,9 @@ import { phraseForDay } from '@/features/reminders/logic';
 import { format, localHour, todayLocal } from '@/lib/date';
 import { spacing, typography, useThemeColors } from '@/theme';
 
-// Home, simplified: week strip → ring → one big log button → at most one question or note →
-// next period. Phase and fertile details fold into "More about this cycle".
+// Home, simplified: week strip → ring → one big log button → at most one card (check-in, else
+// flag, else backup reminder) → next period. Phase and fertile details fold into "More about
+// this cycle".
 export default function HomeScreen() {
   const colors = useThemeColors();
   const router = useRouter();
@@ -39,6 +42,7 @@ export default function HomeScreen() {
   const overview = useCycleOverview(today);
   const { flag, dismiss } = useFlagCard(overview, today);
   const { checkIn, answer, tag } = useCheckIn(overview, today);
+  const backup = useBackupReminder(today);
   const onboarding = useOnboardingState();
   const fertileOn = useFertileDaysOn() === true;
   const todayLog = useTodayLog(today);
@@ -47,10 +51,14 @@ export default function HomeScreen() {
   const logDay = (date: string) => router.push({ pathname: '/log/[date]', params: { date } });
   const logToday = () => logDay(today);
   const open = overview?.history.open ?? null;
-  // Shown with an estimate, or with a calm reason (late, irregular). Hidden while learning.
+  // Shown with an estimate, or with a calm reason (late, irregular). Hidden while learning, and
+  // when she uses birth control or medicine that changes her cycle (Settings explains why).
   const fertileStatus = overview?.fertileStatus;
   const showFertile =
-    fertileOn && fertileStatus !== undefined && fertileStatus.state !== 'learning';
+    fertileOn &&
+    fertileStatus !== undefined &&
+    fertileStatus.state !== 'learning' &&
+    fertileStatus.state !== 'medicine';
   const phase = overview === undefined ? null : cyclePhase(today, open, overview.fertileStatus);
   const hint =
     overview === undefined
@@ -147,6 +155,14 @@ export default function HomeScreen() {
                     router.push({ pathname: '/flag/[type]', params: { type: flag.type } })
                   }
                   onDismiss={() => void dismiss(flag.id)}
+                />
+              </FadeIn>
+            ) : backup.nudge != null ? (
+              <FadeIn index={4}>
+                <BackupCard
+                  nudge={backup.nudge}
+                  onBackUp={() => router.push('/backup/export')}
+                  onNotNow={() => void backup.snooze()}
                 />
               </FadeIn>
             ) : null}

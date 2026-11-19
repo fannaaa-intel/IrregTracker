@@ -10,6 +10,7 @@ import {
   atLocalTime,
   formatHour,
   localClock,
+  localDateOfInstant,
   localHour,
   monthOf,
   parse,
@@ -83,6 +84,19 @@ describe('todayLocal', () => {
   it("uses the phone's local calendar day, even just after midnight or before it", () => {
     expect(todayLocal(new Date(2026, 0, 1, 0, 5))).toBe('2026-01-01');
     expect(todayLocal(new Date(2026, 0, 31, 23, 59))).toBe('2026-01-31');
+  });
+});
+
+describe('localDateOfInstant', () => {
+  it("reads a stored timestamp as the phone's local day, not the UTC day", () => {
+    // Built from local times, so the test holds in every timezone.
+    expect(localDateOfInstant(new Date(2026, 10, 19, 0, 5).toISOString())).toBe('2026-11-19');
+    expect(localDateOfInstant(new Date(2026, 10, 19, 23, 55).toISOString())).toBe('2026-11-19');
+  });
+
+  it('returns null for text that is not a timestamp', () => {
+    expect(localDateOfInstant('')).toBeNull();
+    expect(localDateOfInstant('not a date')).toBeNull();
   });
 });
 

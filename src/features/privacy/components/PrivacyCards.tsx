@@ -46,13 +46,15 @@ export function AppLockCard({ enabled, message, onToggle }: LockProps) {
 }
 
 type DataProps = {
+  /** "Last backup: Oct 16, 34 days ago", or null while loading. */
+  lastBackup: string | null;
   onSaveBackup: () => void;
   onRestore: () => void;
   onDeleteAll: () => void;
 };
 
 /** Settings → Your data: backup, restore, delete all. */
-export function YourDataCard({ onSaveBackup, onRestore, onDeleteAll }: DataProps) {
+export function YourDataCard({ lastBackup, onSaveBackup, onRestore, onDeleteAll }: DataProps) {
   const colors = useThemeColors();
   return (
     <Card>
@@ -60,8 +62,12 @@ export function YourDataCard({ onSaveBackup, onRestore, onDeleteAll }: DataProps
         Your data
       </Text>
       <Text style={[typography.caption, { color: colors.textMuted }]}>
-        Everything stays on this phone, encrypted. A backup lets you move it to a new phone.
+        Everything stays on this phone, encrypted. A backup keeps it safe if the phone is lost or
+        reset, and lets you move it to a new phone.
       </Text>
+      {lastBackup !== null ? (
+        <Text style={[typography.label, { color: colors.text }]}>{lastBackup}</Text>
+      ) : null}
       <Button label="Save a backup" onPress={onSaveBackup} />
       <Button variant="quiet" label="Restore a backup" onPress={onRestore} />
       <Button variant="quiet" label="Delete all data" onPress={onDeleteAll} />

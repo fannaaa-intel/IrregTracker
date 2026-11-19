@@ -67,6 +67,15 @@ export function todayLocal(now: Date = new Date()): LocalDate {
   return fromParts(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 
+/**
+ * The phone's calendar date of a stored record timestamp (an ISO instant such as a row's
+ * created_at), or null if it can't be read. For record-keeping only, never for health dates.
+ */
+export function localDateOfInstant(instant: string): LocalDate | null {
+  const moment = new Date(instant);
+  return Number.isNaN(moment.getTime()) ? null : todayLocal(moment);
+}
+
 /** Hour of day (0–23) on the phone's own clock. Not for health data: used for app update timing. */
 export function localHour(now: Date = new Date()): number {
   return now.getHours();

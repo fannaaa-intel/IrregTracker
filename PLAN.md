@@ -318,6 +318,11 @@ Show one gentle card at a time on Home, dismissible, with a "Why am I seeing thi
 - [x] `eas.json` test profile (channel `test`), versionCode 5 ready for the next APK
 - [ ] Owner: build a test APK for his phone, then a fresh preview APK for hers
 
+### Round 7 (Nov 19, over-the-air only)
+- [x] Backup reminder: "Last backup" in Settings, a monthly Home card when none in 30 days
+- [x] Birth control / medicine question: Yes hides fertile days, ovulation, phases, test days
+- [ ] Check on her phone after the update: Settings shows both, Home stays calm
+
 ### M5: Flags + onboarding
 - [x] Flag cards + explanation screen
 - [x] 3-card onboarding with backfill

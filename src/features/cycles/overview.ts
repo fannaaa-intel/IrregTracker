@@ -39,15 +39,22 @@ export type OverviewRows = {
   tests?: readonly { date: LocalDate; result: TestResult }[];
   /** Cervical discharge; optional, like tests. */
   mucus?: readonly MucusEntry[];
+  /**
+   * She uses hormonal birth control or a medicine that changes her cycle (Settings). Fertile
+   * days, ovulation, test days and phases are then left out; the period window stays.
+   */
+  medicine?: boolean;
 };
 
 export function buildOverview(
-  { days, tags, confirmed, tests = [], mucus = [] }: OverviewRows,
+  { days, tags, confirmed, tests = [], mucus = [], medicine = false }: OverviewRows,
   today: LocalDate,
 ): CycleOverview {
   const history = deriveCycles(days, { confirmedShortCycles: confirmed });
   const prediction = predictNextPeriod(history, tags, today);
-  const fertility = fertileStatus(history, tags, prediction, tests, mucus);
+  const fertility: FertileStatus = medicine
+    ? { state: 'medicine' }
+    : fertileStatus(history, tags, prediction, tests, mucus);
   return {
     history,
     tags,
@@ -56,6 +63,6 @@ export function buildOverview(
     summary: summarizeCycles(countedCycles(history.closed, tags)),
     fertile: fertility.state === 'shown' ? fertility.estimate : null,
     fertileStatus: fertility,
-    lhTesting: lhTestingDays(history, tags, tests),
+    lhTesting: medicine ? null : lhTestingDays(history, tags, tests),
   };
 }

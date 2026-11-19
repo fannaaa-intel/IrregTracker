@@ -62,13 +62,12 @@ describe('FertilityCard with fertile signs', () => {
       { days: irregular.days, tags: [], confirmed: [] },
       irregular.lastStart,
     );
-    if (overview.fertileStatus.state === 'learning') throw new Error('expected a status');
+    const status = overview.fertileStatus;
+    if (status.state === 'learning' || status.state === 'medicine') {
+      throw new Error('expected a status');
+    }
     await render(
-      <FertilityCard
-        status={overview.fertileStatus}
-        testing={overview.lhTesting}
-        today={irregular.lastStart}
-      />,
+      <FertilityCard status={status} testing={overview.lhTesting} today={irregular.lastStart} />,
     );
     expect(screen.getByText(/vary by/)).toBeTruthy();
     expect(screen.getByText(/^Using ovulation tests\? Test once a day from /)).toBeTruthy();

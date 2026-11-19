@@ -52,8 +52,11 @@ export type BackupSummary = {
 
 const FLOWS = ['spotting', 'light', 'medium', 'heavy'];
 const REASONS = ['illness', 'travel', 'stress', 'medication', 'other'];
-/** Device-only settings that never travel in a backup (a restored phone may not support them). */
-export const DEVICE_ONLY_SETTINGS = ['app_lock'];
+/**
+ * Device-only settings that never travel in a backup: app lock (a restored phone may not support
+ * it) and this phone's own backup dates (a backup describes her data, not the phone).
+ */
+export const DEVICE_ONLY_SETTINGS = ['app_lock', 'last_backup', 'backup_snoozed'];
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const isString = (v: unknown): v is string => typeof v === 'string';

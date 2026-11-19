@@ -2,6 +2,9 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { todayLocal } from '../../../lib/date';
+import { lastBackupText } from '../../backup/reminder';
+import { useBackupReminder } from '../../backup/reminder-hooks';
 import { useAppLockSetting } from '../../lock/hooks';
 import { deleteAllData } from '../delete-all';
 import { AppLockCard, YourDataCard } from './PrivacyCards';
@@ -27,6 +30,8 @@ export function AppLockSection() {
 
 export function YourDataSection() {
   const router = useRouter();
+  const today = todayLocal();
+  const { lastBackup } = useBackupReminder(today);
 
   const confirmDelete = () =>
     Alert.alert(
@@ -51,6 +56,7 @@ export function YourDataSection() {
 
   return (
     <YourDataCard
+      lastBackup={lastBackup === undefined ? null : lastBackupText(lastBackup, today)}
       onSaveBackup={() => router.push('/backup/export')}
       onRestore={() => router.push('/backup/restore')}
       onDeleteAll={confirmDelete}

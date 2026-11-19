@@ -71,6 +71,25 @@ describeSql('settingRepo', () => {
     expect(await settingRepo.getCycleReminders(db)).toBeNull();
   });
 
+  it('stores the birth control / medicine answer, no by default', async () => {
+    expect(await settingRepo.isCycleMedicineOn(db)).toBe(false);
+    await settingRepo.setCycleMedicine(db, true);
+    expect(await settingRepo.isCycleMedicineOn(db)).toBe(true);
+    await settingRepo.setCycleMedicine(db, false);
+    expect(await settingRepo.isCycleMedicineOn(db)).toBe(false);
+  });
+
+  it('stores the last backup and "Not now" days, ignoring anything that is not a date', async () => {
+    expect(await settingRepo.getLastBackup(db)).toBeNull();
+    expect(await settingRepo.getBackupSnoozed(db)).toBeNull();
+    await settingRepo.setLastBackup(db, '2026-11-19');
+    await settingRepo.setBackupSnoozed(db, '2026-11-20');
+    expect(await settingRepo.getLastBackup(db)).toBe('2026-11-19');
+    expect(await settingRepo.getBackupSnoozed(db)).toBe('2026-11-20');
+    await db.runAsync(`UPDATE setting SET value = '"2026-02-30"' WHERE key = 'last_backup';`);
+    expect(await settingRepo.getLastBackup(db)).toBeNull();
+  });
+
   it('tracks whether onboarding was finished', async () => {
     expect(await settingRepo.isOnboardingDone(db)).toBe(false);
     await settingRepo.setOnboardingDone(db);

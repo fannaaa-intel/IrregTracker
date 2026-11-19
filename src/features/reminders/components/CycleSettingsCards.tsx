@@ -2,7 +2,9 @@ import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { MEDS_NOTE, NOT_CONTRACEPTION } from '@/features/fertility/copy';
+import { MedicineCard } from '@/features/fertility/components/MedicineCard';
+import { MEDICINE_HIDES_FERTILE, MEDS_NOTE, NOT_CONTRACEPTION } from '@/features/fertility/copy';
+import { useCycleMedicine } from '@/features/fertility/hooks';
 import { spacing, typography, useThemeColors } from '@/theme';
 
 import { useCycleReminderSettings } from '../cycle-hooks';
@@ -40,12 +42,17 @@ function ToggleRow({ title, hint, value, onChange, heading = false }: ToggleProp
   );
 }
 
-/** Settings → Reminders (period heads-up, start check, late check-ins, fertile days) and Fertile days. */
+/**
+ * Settings → Reminders (period heads-up, start check, late check-ins, fertile days), Fertile days,
+ * and Birth control and medicine.
+ */
 export function CycleSettingsCards() {
   const colors = useThemeColors();
   const { settings, fertileOn, lhOn, blocked, setEnabled, setDetails, setFertileOn, setLhOn } =
     useCycleReminderSettings();
+  const medicine = useCycleMedicine();
   if (settings === undefined || fertileOn === undefined || lhOn === undefined) return null;
+  if (medicine.on === undefined) return null;
 
   return (
     <>
@@ -97,7 +104,10 @@ export function CycleSettingsCards() {
           value={fertileOn}
           onChange={(on) => void setFertileOn(on)}
         />
-        {fertileOn && settings.enabled ? (
+        {medicine.on ? (
+          <Text style={[typography.body, { color: colors.text }]}>{MEDICINE_HIDES_FERTILE}</Text>
+        ) : null}
+        {fertileOn && settings.enabled && !medicine.on ? (
           <ToggleRow
             title="Ovulation test reminders"
             hint="A midday reminder on the days to test, if you use LH strips. Stops once you log a positive."
@@ -111,6 +121,8 @@ export function CycleSettingsCards() {
           any cycle. {NOT_CONTRACEPTION} {MEDS_NOTE}
         </Text>
       </Card>
+
+      <MedicineCard on={medicine.on} onChange={(on) => void medicine.set(on)} />
     </>
   );
 }

@@ -34,6 +34,17 @@ describe('cyclePhase', () => {
   it('says "unclear" once the period is late', () => {
     expect(phaseOn(regular, 31)?.phase).toBe('unknown');
   });
+
+  it('shows no phase at all with hormonal birth control or cycle-changing medicine', () => {
+    for (const offset of [0, 4, 5, 11, 16, 31]) {
+      const today = addDays(regular.lastStart, offset);
+      const o = buildOverview(
+        { days: regular.days, tags: [], confirmed: [], medicine: true },
+        today,
+      );
+      expect(cyclePhase(today, o.history.open, o.fertileStatus)).toBeNull();
+    }
+  });
 });
 
 describe('phase words', () => {
