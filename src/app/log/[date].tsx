@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { useCycleOverview, useFertileDaysOn } from '@/features/cycles/hooks';
-import { useDayOvulationTest } from '@/features/fertility/hooks';
+import { useDayMucus, useDayOvulationTest } from '@/features/fertility/hooks';
 import { useDayIntimacy } from '@/features/intimacy/hooks';
 import { saferSexNotes } from '@/features/intimacy/logic';
 import { DayEditor } from '@/features/logging/components/DayEditor';
@@ -33,6 +33,7 @@ function DayEditorForDate({ date }: { date: string }) {
   const intimacy = useDayIntimacy(date);
   const dayNote = useDayNote(date);
   const test = useDayOvulationTest(date);
+  const mucus = useDayMucus(date);
   const overview = useCycleOverview(todayLocal());
   const fertileOn = useFertileDaysOn() === true;
 
@@ -65,7 +66,8 @@ function DayEditorForDate({ date }: { date: string }) {
       symptoms.symptoms === undefined ||
       protection === undefined ||
       dayNote.note === undefined ||
-      test.result === undefined ? null : (
+      test.result === undefined ||
+      mucus.type === undefined ? null : (
         <DayEditor
           date={date}
           flow={flow}
@@ -85,6 +87,9 @@ function DayEditorForDate({ date }: { date: string }) {
           ovulationTest={test.result}
           onSetTest={(result) => save(test.set(result))}
           onClearTest={() => save(test.clear())}
+          mucus={mucus.type}
+          onSetMucus={(type) => save(mucus.set(type))}
+          onClearMucus={() => save(mucus.clear())}
         />
       )}
     </ScrollView>

@@ -61,5 +61,5 @@ export const phaseText: Record<CyclePhase, string> = {
   luteal:
     'After ovulation, until your next period, usually about 12 to 14 days. Progesterone leads; bloating or mood changes can show up near the end.',
   unknown:
-    "Your recent cycles vary a lot, so ovulation can't be estimated, and without it the app can't tell which phase you're in. That's common with irregular cycles. If you use ovulation (LH) test strips, logging a positive one shows your phase for this cycle.",
+    "Your recent cycles vary a lot, so ovulation can't be estimated, and without it the app can't tell which phase you're in. That's common with irregular cycles. Logging egg-white or watery discharge, or a positive ovulation (LH) test, shows your phase for this cycle.",
 };

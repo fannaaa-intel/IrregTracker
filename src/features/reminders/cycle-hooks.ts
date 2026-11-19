@@ -47,6 +47,7 @@ export function useCycleReminderSettings() {
   const db = useDb();
   const stored = useLiveQuery((d) => settingRepo.getCycleReminders(d));
   const fertileOn = useLiveQuery((d) => settingRepo.isFertileDaysOn(d));
+  const lhOn = useLiveQuery((d) => settingRepo.isLhRemindersOn(d));
   const [allowed, setAllowed] = useState<boolean | undefined>(undefined);
   const settings = stored === undefined ? undefined : normalizeCycleReminders(stored);
 
@@ -62,6 +63,7 @@ export function useCycleReminderSettings() {
   return {
     settings,
     fertileOn,
+    lhOn,
     blocked: settings?.enabled === true && allowed === false,
     setEnabled: async (enabled: boolean) => {
       if (settings === undefined) return;
@@ -74,6 +76,11 @@ export function useCycleReminderSettings() {
     setFertileOn: async (on: boolean) => {
       await settingRepo.setFertileDays(db, on);
       notifyDbChange();
+    },
+    setLhOn: async (on: boolean) => {
+      if (on) setAllowed(await requestNotifications());
+      await settingRepo.setLhReminders(db, on);
+      notifyDbChange(); // the sync hook re-plans
     },
   };
 }

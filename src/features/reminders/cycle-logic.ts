@@ -3,6 +3,7 @@
 // unless she turns on details (CLAUDE.md §1.6). Never a single predicted date (CLAUDE.md §2.1).
 import { addDays, diffDays, format, type LocalDate } from '../../lib/date';
 import type { FertileEstimate } from '../fertility/logic';
+import type { TestingDays } from '../fertility/testing';
 import type { Prediction } from '../prediction/logic';
 
 export type CycleReminderSettings = { enabled: boolean; details: boolean };
@@ -14,6 +15,8 @@ export const HEADS_UP_DAYS = 2;
 /** Gentle check-ins this many days past the usual range ("1 day late", then 3 and 7). */
 export const LATE_CHECK_DAYS: readonly number[] = [1, 3, 7];
 const MORNING = 9;
+/** LH often shows better later in the day than in first-morning urine; strips suggest midday. */
+const MIDDAY = 12;
 const EVENING = 20;
 const ID_PREFIX = 'cycle-reminder-';
 
@@ -21,7 +24,7 @@ export const CYCLE_REMINDER_TITLE = 'Reminder from Cycle';
 export const NEUTRAL_BODY = 'Time for a quick check-in. Tap to open.';
 
 export type CycleReminderKind =
-  'period-soon' | 'period-check' | 'late-check' | 'fertile-soon' | 'period-end-check';
+  'period-soon' | 'period-check' | 'late-check' | 'fertile-soon' | 'period-end-check' | 'test-day';
 
 export type PlannedReminder = {
   id: string;
@@ -54,6 +57,8 @@ type Inputs = {
   fertile: FertileEstimate | null;
   /** The current period's last logged day, while "Still on your period?" is open (checkins). */
   periodEnd?: { lastDay: LocalDate } | null;
+  /** Ovulation-test days, only when she turned test reminders on (fertility/testing.ts). */
+  testing?: TestingDays | null;
 };
 
 /**
@@ -62,7 +67,7 @@ type Inputs = {
  * period?" check-in to the evening after it.
  */
 export function planCycleReminders(
-  { prediction, fertile, periodEnd = null }: Inputs,
+  { prediction, fertile, periodEnd = null, testing = null }: Inputs,
   settings: CycleReminderSettings,
   now: Clock,
   locale?: string,
@@ -77,6 +82,19 @@ export function planCycleReminders(
       hour: EVENING,
       body: 'Still on your period? Tap to log today, or let the app know it ended.',
     });
+  }
+  if (testing !== null) {
+    for (let date = testing.start; date <= testing.end; date = addDays(date, 1)) {
+      plan.push({
+        kind: 'test-day',
+        date,
+        hour: MIDDAY,
+        body:
+          date === testing.start
+            ? 'Ovulation test days start today. Test once a day until you get a positive, then log it.'
+            : "Time for today's ovulation test. Log the result, and stop once it's positive.",
+      });
+    }
   }
   if (prediction.state === 'window') planWindow(plan, prediction, fertile, locale);
 

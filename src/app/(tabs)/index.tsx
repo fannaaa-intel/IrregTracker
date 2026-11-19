@@ -73,7 +73,9 @@ export default function HomeScreen() {
   if (onboarding === 'loading') return null;
   if (onboarding === 'needed') return <Redirect href="/onboarding" />;
 
-  const fertileCard = showFertile ? <FertilityCard status={fertileStatus} /> : null;
+  const fertileCard = showFertile ? (
+    <FertilityCard status={fertileStatus} testing={overview?.lhTesting} today={today} />
+  ) : null;
 
   return (
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>

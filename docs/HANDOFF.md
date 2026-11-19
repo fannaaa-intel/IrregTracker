@@ -25,6 +25,15 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 5 (Nov 19, fertile signs, branch `fertile-signs`, EAS update on runtime 1.2.0)
+
+- Discharge logging (`cervical_mucus`, **migration 5**, in backups as `mucus`, schema 5) and a
+  "Discharge (optional)" section in the day editor. Watery/egg-white this cycle → estimate from
+  the peak day, also for irregular, learning or late cycles.
+- Her own luteal phase from ≥ 2 past cycles with a positive LH test shifts the calendar estimate.
+- Ovulation test days on the fertile card + optional midday reminders (`lh_test_reminders`).
+- Rules and sources: HEALTH_RULES.md "Fertile signs"; CLAUDE.md §2.2 updated.
+
 ## Round 4 (Nov 19, Home quick log, branch `home-quick-log`, EAS update on runtime 1.2.0)
 
 - Home simplified (DESIGN.md §4.11–12): week strip (`features/home/week.ts`, calendar cells and

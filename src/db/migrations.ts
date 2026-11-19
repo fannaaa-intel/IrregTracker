@@ -70,6 +70,16 @@ export const migrations: readonly Migration[] = [
       );
     `,
   },
+  {
+    // Nov 19, 2026: cervical discharge, a fertile sign that works with irregular cycles.
+    version: 5,
+    up: `
+      CREATE TABLE cervical_mucus (
+        date  TEXT PRIMARY KEY,
+        type  TEXT NOT NULL CHECK (type IN ('dry','sticky','creamy','watery','egg-white'))
+      );
+    `,
+  },
 ];
 
 function assertSequential(steps: readonly Migration[]): void {

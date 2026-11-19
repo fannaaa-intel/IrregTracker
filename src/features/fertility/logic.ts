@@ -1,6 +1,8 @@
-// Possible fertile days and likely ovulation days (owner decision, Nov 18, 2026).
+// Possible fertile days and likely ovulation days (owner decisions, Nov 18 and 19, 2026).
 // Pure: plain data in, plain data out. Always ranges, never a single day. Not contraception.
-// Method, limits and sources: docs/HEALTH_RULES.md → "Fertile days and ovulation".
+// Method, limits and sources: docs/HEALTH_RULES.md → "Fertile days and ovulation", "Fertile signs".
+// Most reliable first: a positive LH test this cycle, then fertile-type discharge this cycle,
+// then calendar math from her own cycles (moved by her own luteal phase once it's known).
 import { addDays, type LocalDate } from '../../lib/date';
 import { median } from '../../lib/stats';
 import { countedCycles, type CycleHistory, type CycleTag } from '../cycles/logic';
@@ -14,27 +16,36 @@ import {
   VARIATION_FLAG,
 } from '../flags/thresholds';
 import type { Prediction } from '../prediction/logic';
+import { lutealShift, personalLuteal, type Luteal } from './luteal';
+import { fertileSignsThisCycle, rangesFromMucus, type MucusEntry } from './mucus';
 import { positiveTestThisCycle, rangesFromTest, type TestResult } from './tests';
 
 export type DayRange = { start: LocalDate; end: LocalDate };
 
 export type FertileEstimate = {
-  /** Days with a higher chance of pregnancy (calendar method), both inclusive. */
+  /** Days with a higher chance of pregnancy, both inclusive. */
   fertile: DayRange;
-  /** Ovulation happens on one of these days (typical cycle − a 12–16 day luteal phase). */
+  /** Ovulation happens on one of these days. */
   ovulation: DayRange;
   cyclesUsed: number;
-  /** Fewer than FERTILE_CYCLES cycles behind it: say "rough estimate". */
+  /** Calendar math from fewer than FERTILE_CYCLES cycles: say "rough estimate". */
   rough: boolean;
-  /** 'test' = from her positive ovulation test this cycle (more reliable than past cycles). */
-  source: 'cycles' | 'test';
+  /**
+   * 'test' = her positive ovulation test this cycle; 'mucus' = fertile-type discharge she logged
+   * this cycle; 'cycles' = calendar math from past cycles.
+   */
+  source: 'cycles' | 'test' | 'mucus';
   /** The positive test day, when source is 'test'. */
   testDate?: LocalDate;
+  /** The latest fertile-type discharge day, when source is 'mucus'. */
+  signDate?: LocalDate;
+  /** Her own luteal phase, when calendar math used it (cycles > 0). */
+  luteal?: Luteal;
 };
 
 /**
  * Why there is (or isn't) an estimate:
- * - shown: cycles are regular enough for calendar math
+ * - shown: a body sign this cycle, or cycles regular enough for calendar math
  * - learning: fewer than 3 counted cycles
  * - late: this cycle has gone past the usual range, so it no longer matches her history
  * - irregular: recent cycles vary by VARIATION_FLAG+ days. Calendar math would then cover most
@@ -51,25 +62,27 @@ export function fertileStatus(
   tags: readonly CycleTag[],
   prediction: Prediction,
   tests: readonly { date: LocalDate; result: TestResult }[] = [],
+  mucus: readonly MucusEntry[] = [],
 ): FertileStatus {
   const open = history.open;
-  const lengths = countedCycles(history.closed, tags)
-    .slice(0, FERTILE_CYCLES)
-    .map((cycle) => cycle.length);
+  const counted = countedCycles(history.closed, tags);
+  const lengths = counted.slice(0, FERTILE_CYCLES).map((cycle) => cycle.length);
+  const fromSign = (
+    ranges: { fertile: DayRange; ovulation: DayRange },
+    extra: Pick<FertileEstimate, 'source' | 'testDate' | 'signDate'>,
+  ): FertileStatus => ({
+    state: 'shown',
+    estimate: { ...ranges, cyclesUsed: lengths.length, rough: false, ...extra },
+  });
 
-  // A positive ovulation test this cycle beats calendar math, even for irregular or late cycles.
+  // Body signs this cycle beat calendar math, even for irregular, late or new users.
   const positive = positiveTestThisCycle(open, tests);
   if (open !== null && positive !== null) {
-    return {
-      state: 'shown',
-      estimate: {
-        ...rangesFromTest(positive, open.start),
-        cyclesUsed: lengths.length,
-        rough: false,
-        source: 'test',
-        testDate: positive,
-      },
-    };
+    return fromSign(rangesFromTest(positive, open.start), { source: 'test', testDate: positive });
+  }
+  const signs = fertileSignsThisCycle(open, mucus);
+  if (open !== null && signs !== null) {
+    return fromSign(rangesFromMucus(signs, open.start), { source: 'mucus', signDate: signs.peak });
   }
 
   if (
@@ -87,8 +100,10 @@ export function fertileStatus(
   if (prediction.daysLate > 0) return { state: 'late' };
 
   const typical = Math.round(median(lengths));
+  const luteal = personalLuteal(counted, tests);
+  const shift = lutealShift(luteal);
   // Cycle day 1 is the period start; very short cycles clamp to day 1.
-  const onCycleDay = (day: number) => addDays(open.start, Math.max(day, 1) - 1);
+  const onCycleDay = (day: number) => addDays(open.start, Math.max(day + shift, 1) - 1);
   return {
     state: 'shown',
     estimate: {
@@ -103,6 +118,7 @@ export function fertileStatus(
       cyclesUsed: lengths.length,
       rough: lengths.length < FERTILE_CYCLES,
       source: 'cycles',
+      ...(luteal.cycles > 0 ? { luteal } : {}),
     },
   };
 }

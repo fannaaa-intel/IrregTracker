@@ -49,11 +49,13 @@ export async function syncCycleReminders(db: Db): Promise<void> {
   const overview = await loadCycleOverview(db, now.date);
   const fertileOn = await settingRepo.isFertileDaysOn(db);
   const dismissed = await settingRepo.getDismissedFlags(db);
+  const lhOn = fertileOn && (await settingRepo.isLhRemindersOn(db));
   const plan = planCycleReminders(
     {
       prediction: overview.prediction,
       fertile: fertileOn ? overview.fertile : null,
       periodEnd: periodEndReminder(overview.history.open, now.date, dismissed),
+      testing: lhOn ? overview.lhTesting : null,
     },
     settings,
     now,

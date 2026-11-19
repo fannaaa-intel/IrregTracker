@@ -121,3 +121,47 @@ describe('period end check-in', () => {
     expect(plan.map((r) => r.kind)).toEqual(['period-end-check']);
   });
 });
+
+describe('ovulation test reminders', () => {
+  const testing = { start: addDays(regular.lastStart, 9), end: addDays(regular.lastStart, 12) };
+  const testDays = (now: ReturnType<typeof at>, details = true) => {
+    const { prediction, fertile } = overviewOn(now.date);
+    return planCycleReminders(
+      { prediction, fertile, testing },
+      { enabled: true, details },
+      now,
+      'en-US',
+    ).filter((r) => r.kind === 'test-day');
+  };
+
+  it('reminds at midday on each testing day, saying "start" on the first', () => {
+    const plan = testDays(at(regular.lastStart));
+    expect(plan.map((r) => [r.date, r.hour])).toEqual(
+      [9, 10, 11, 12].map((d) => [addDays(regular.lastStart, d), 12]),
+    );
+    expect(plan[0].body).toMatch(/^Ovulation test days start today\./);
+    expect(plan[1].body).toMatch(/^Time for today's ovulation test\./);
+    expect(new Set(plan.map((r) => r.id)).size).toBe(4);
+  });
+
+  it('skips days already past, and stays neutral without details', () => {
+    expect(testDays(at(addDays(regular.lastStart, 11), 13))).toHaveLength(1);
+    for (const r of testDays(at(regular.lastStart), false)) expect(r.body).toBe(NEUTRAL_BODY);
+  });
+
+  it('plans none without testing days or when reminders are off', () => {
+    const { prediction, fertile } = overviewOn(regular.lastStart);
+    expect(
+      planCycleReminders({ prediction, fertile }, ON, at(regular.lastStart)).filter(
+        (r) => r.kind === 'test-day',
+      ),
+    ).toEqual([]);
+    expect(
+      planCycleReminders(
+        { prediction, fertile, testing },
+        { enabled: false, details: true },
+        at(regular.lastStart),
+      ),
+    ).toEqual([]);
+  });
+});

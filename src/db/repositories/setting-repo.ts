@@ -10,6 +10,7 @@ const KIND_NOTES = 'kind_notes';
 const APP_LOCK = 'app_lock'; // device-only: never in backups (features/backup/format.ts)
 const FERTILE_DAYS = 'fertile_days';
 const CYCLE_REMINDERS = 'cycle_reminders';
+const LH_TEST_REMINDERS = 'lh_test_reminders';
 
 /** `time` is 'surprise' or an hour of day (0–23). */
 export type StoredKindNotes = { enabled: boolean; time: 'surprise' | number };
@@ -115,5 +116,14 @@ export const settingRepo = {
 
   async setCycleReminders(db: Db, settings: StoredCycleReminders): Promise<void> {
     await writeJson(db, CYCLE_REMINDERS, settings);
+  },
+
+  /** Daily reminders on ovulation-test days. Off unless she turns them on. */
+  async isLhRemindersOn(db: Db): Promise<boolean> {
+    return (await readJson(db, LH_TEST_REMINDERS)) === true;
+  },
+
+  async setLhReminders(db: Db, on: boolean): Promise<void> {
+    await writeJson(db, LH_TEST_REMINDERS, on);
   },
 };

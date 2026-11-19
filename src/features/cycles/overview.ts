@@ -3,6 +3,8 @@
 import type { StoredCycleTag } from '../../db/repositories/cycle-tag-repo';
 import type { LocalDate } from '../../lib/date';
 import { fertileStatus, type FertileEstimate, type FertileStatus } from '../fertility/logic';
+import type { MucusEntry } from '../fertility/mucus';
+import { lhTestingDays, type TestingDays } from '../fertility/testing';
 import type { TestResult } from '../fertility/tests';
 import { predictNextPeriod, type Prediction } from '../prediction/logic';
 import {
@@ -25,6 +27,8 @@ export type CycleOverview = {
   fertile: FertileEstimate | null;
   /** Why there is (or isn't) a fertile estimate, for the words on Home. */
   fertileStatus: FertileStatus;
+  /** Days to use ovulation (LH) tests this cycle, or null (fertility/testing.ts). */
+  lhTesting: TestingDays | null;
 };
 
 export type OverviewRows = {
@@ -33,15 +37,17 @@ export type OverviewRows = {
   confirmed: readonly LocalDate[];
   /** Ovulation (LH) test results; optional, most people never log any. */
   tests?: readonly { date: LocalDate; result: TestResult }[];
+  /** Cervical discharge; optional, like tests. */
+  mucus?: readonly MucusEntry[];
 };
 
 export function buildOverview(
-  { days, tags, confirmed, tests = [] }: OverviewRows,
+  { days, tags, confirmed, tests = [], mucus = [] }: OverviewRows,
   today: LocalDate,
 ): CycleOverview {
   const history = deriveCycles(days, { confirmedShortCycles: confirmed });
   const prediction = predictNextPeriod(history, tags, today);
-  const fertility = fertileStatus(history, tags, prediction, tests);
+  const fertility = fertileStatus(history, tags, prediction, tests, mucus);
   return {
     history,
     tags,
@@ -50,5 +56,6 @@ export function buildOverview(
     summary: summarizeCycles(countedCycles(history.closed, tags)),
     fertile: fertility.state === 'shown' ? fertility.estimate : null,
     fertileStatus: fertility,
+    lhTesting: lhTestingDays(history, tags, tests),
   };
 }

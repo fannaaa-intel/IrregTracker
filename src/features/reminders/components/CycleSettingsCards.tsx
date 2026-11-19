@@ -43,9 +43,9 @@ function ToggleRow({ title, hint, value, onChange, heading = false }: ToggleProp
 /** Settings → Reminders (period heads-up, start check, late check-ins, fertile days) and Fertile days. */
 export function CycleSettingsCards() {
   const colors = useThemeColors();
-  const { settings, fertileOn, blocked, setEnabled, setDetails, setFertileOn } =
+  const { settings, fertileOn, lhOn, blocked, setEnabled, setDetails, setFertileOn, setLhOn } =
     useCycleReminderSettings();
-  if (settings === undefined || fertileOn === undefined) return null;
+  if (settings === undefined || fertileOn === undefined || lhOn === undefined) return null;
 
   return (
     <>
@@ -97,9 +97,18 @@ export function CycleSettingsCards() {
           value={fertileOn}
           onChange={(on) => void setFertileOn(on)}
         />
+        {fertileOn && settings.enabled ? (
+          <ToggleRow
+            title="Ovulation test reminders"
+            hint="A midday reminder on the days to test, if you use LH strips. Stops once you log a positive."
+            value={lhOn}
+            onChange={(on) => void setLhOn(on)}
+          />
+        ) : null}
         <Text style={[typography.caption, { color: colors.textMuted }]}>
-          Worked out from your own past cycles, so it&apos;s an estimate, and only shown when your
-          cycles are fairly regular. {NOT_CONTRACEPTION} {MEDS_NOTE}
+          Worked out from your own cycles, so it&apos;s an estimate. Calendar math is only used when
+          your cycles are fairly regular; logged discharge or a positive ovulation test works for
+          any cycle. {NOT_CONTRACEPTION} {MEDS_NOTE}
         </Text>
       </Card>
     </>

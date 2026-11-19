@@ -1,9 +1,19 @@
-import { Droplet, FlaskConical, Heart, NotebookPen, Sparkles, X } from 'lucide-react-native';
+import {
+  Droplet,
+  Droplets,
+  FlaskConical,
+  Heart,
+  NotebookPen,
+  Sparkles,
+  X,
+} from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
+import { MucusPicker } from '@/features/fertility/components/MucusPicker';
 import { OvulationTestPicker } from '@/features/fertility/components/OvulationTestPicker';
+import type { Mucus } from '@/features/fertility/mucus';
 import type { TestResult } from '@/features/fertility/tests';
 import { IntimacyPicker } from '@/features/intimacy/components/IntimacyPicker';
 import type { Protection } from '@/features/intimacy/logic';
@@ -42,6 +52,10 @@ type Props = {
   ovulationTest?: TestResult | null;
   onSetTest?: (result: TestResult) => void;
   onClearTest?: () => void;
+  /** Optional cervical discharge; undefined hides the section. */
+  mucus?: Mucus | null;
+  onSetMucus?: (type: Mucus) => void;
+  onClearMucus?: () => void;
 };
 
 const noop = () => undefined;
@@ -66,6 +80,9 @@ export function DayEditor({
   ovulationTest,
   onSetTest = noop,
   onClearTest = noop,
+  mucus,
+  onSetMucus = noop,
+  onClearMucus = noop,
 }: Props) {
   const colors = useThemeColors();
 
@@ -127,6 +144,16 @@ export function DayEditor({
           icon={NotebookPen}
         >
           <NoteField initial={note} onSave={onSaveNote} />
+        </EditorSection>
+      ) : null}
+
+      {mucus !== undefined ? (
+        <EditorSection
+          title="Discharge (optional)"
+          hint="Egg-white or watery discharge is a sign of fertile days, even when cycles are irregular."
+          icon={Droplets}
+        >
+          <MucusPicker value={mucus} onChange={onSetMucus} onClear={onClearMucus} />
         </EditorSection>
       ) : null}
 

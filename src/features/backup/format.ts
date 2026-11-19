@@ -2,6 +2,7 @@
 // The backup holds every row from the database, so import can fully replace it.
 import { isLocalDate, type LocalDate } from '../../lib/date';
 import { isProtection } from '../intimacy/logic';
+import { isMucus } from '../fertility/mucus';
 import { isTestResult } from '../fertility/tests';
 import { NOTE_MAX_LENGTH } from '../notes/logic';
 import { isSymptom } from '../symptoms/logic';
@@ -23,6 +24,7 @@ export type BackupSymptom = { date: LocalDate; type: string };
 export type BackupIntimacy = { date: LocalDate; protection: string };
 export type BackupNote = { date: LocalDate; body: string };
 export type BackupOvulationTest = { date: LocalDate; result: string };
+export type BackupMucus = { date: LocalDate; type: string };
 
 export type BackupData = {
   /** PRAGMA user_version of the database the backup came from. */
@@ -37,6 +39,8 @@ export type BackupData = {
   notes: BackupNote[];
   /** Added in schema 4; older backups have none. */
   ovulationTests: BackupOvulationTest[];
+  /** Added in schema 5; older backups have none. */
+  mucus: BackupMucus[];
 };
 
 export type BackupSummary = {
@@ -119,6 +123,12 @@ function validTest(v: unknown): v is BackupOvulationTest {
   );
 }
 
+function validMucus(v: unknown): v is BackupMucus {
+  return (
+    isObject(v) && isString(v.date) && isLocalDate(v.date) && isString(v.type) && isMucus(v.type)
+  );
+}
+
 /** A list added in a later schema: missing means none; present must be fully valid. */
 function optionalList<T>(value: unknown, valid: (v: unknown) => v is T): T[] | null {
   if (value === undefined) return [];
@@ -133,9 +143,11 @@ export function validateBackupData(value: unknown): BackupData | null {
   const intimacy = optionalList(value.intimacy, validIntimacy);
   const notes = optionalList(value.notes, validNote);
   const ovulationTests = optionalList(value.ovulationTests, validTest);
+  const mucus = optionalList(value.mucus, validMucus);
   if (symptoms === null || intimacy === null || notes === null || ovulationTests === null) {
     return null;
   }
+  if (mucus === null) return null;
   if (typeof schemaVersion !== 'number' || !Number.isInteger(schemaVersion) || schemaVersion < 1) {
     return null;
   }
@@ -150,6 +162,7 @@ export function validateBackupData(value: unknown): BackupData | null {
   if (!unique(intimacy.map((d) => d.date))) return null;
   if (!unique(notes.map((n) => n.date))) return null;
   if (!unique(ovulationTests.map((t) => t.date))) return null;
+  if (!unique(mucus.map((m) => m.date))) return null;
   return {
     schemaVersion,
     periodDays,
@@ -159,6 +172,7 @@ export function validateBackupData(value: unknown): BackupData | null {
     intimacy,
     notes,
     ovulationTests,
+    mucus,
   };
 }
 

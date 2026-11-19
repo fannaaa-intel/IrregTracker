@@ -39,3 +39,20 @@ export const FERTILE_CYCLES = 6;
 export const LH_OVULATION_WITHIN = 2;
 /** Sperm can survive this many days, so fertile days start this long before ovulation. Wilcox. */
 export const FERTILE_DAYS_BEFORE_OVULATION = 5;
+
+// Fertile signs (owner decision, Nov 19, 2026; see docs/HEALTH_RULES.md → "Fertile signs").
+/** The calendar formulas above assume this luteal phase (ovulation → next period). Lenton 1984. */
+export const TYPICAL_LUTEAL = 14;
+/** A measured luteal phase outside LUTEAL_MIN … LUTEAL_MAX is ignored (likely a mislogged test). */
+export const LUTEAL_MIN = 7;
+export const LUTEAL_MAX = 19;
+/** Her own luteal phase replaces TYPICAL_LUTEAL once this many cycles had a positive LH test. */
+export const PERSONAL_LUTEAL_CYCLES = 2;
+/** After the last egg-white or watery day ("peak"), ovulation is likely within ± this many days. */
+export const MUCUS_OVULATION_AROUND_PEAK = 2;
+/** Fertile days continue this many days after the peak day (Billings "peak + 3"). */
+export const MUCUS_FERTILE_AFTER_PEAK = 3;
+/** Start LH tests on cycle day (shortest cycle − this), with a typical luteal phase. Clearblue. */
+export const LH_TEST_START = 17;
+/** Testing reminders cover at most this many days per cycle. Product decision. */
+export const LH_TEST_MAX_DAYS = 14;

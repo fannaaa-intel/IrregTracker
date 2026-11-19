@@ -28,6 +28,14 @@ Every threshold the app uses, with where it comes from. Code imports these value
 | `FERTILE_CYCLES` | 6 cycles | Recent cycles used; fewer than this → "rough estimate" | Family Planning Handbook (calendar method uses the 6 most recent cycles) |
 | `LH_OVULATION_WITHIN` | 2 days | After a positive LH test on day P, ovulation is likely on P to P+2 | Ovulation ~24–36 h after the LH surge starts |
 | `FERTILE_DAYS_BEFORE_OVULATION` | 5 days | Fertile days run from 5 days before ovulation to ovulation | Wilcox 1995 (six-day window ending on ovulation) |
+| `TYPICAL_LUTEAL` | 14 days | The luteal phase the calendar formulas assume | Lenton 1984 (mean ~14 days, steady within a person) |
+| `LUTEAL_MIN` | 7 days | A measured luteal phase shorter than this is ignored as a likely logging slip | Product decision |
+| `LUTEAL_MAX` | 19 days | A measured luteal phase longer than this is ignored as a likely logging slip | Product decision |
+| `PERSONAL_LUTEAL_CYCLES` | 2 cycles | Her own luteal phase is used once this many cycles had a positive LH test | Product decision |
+| `MUCUS_OVULATION_AROUND_PEAK` | 2 days | Ovulation is likely within 2 days of the peak (last egg-white or watery) day | Hilgers 1978 (peak symptom vs ovulation) |
+| `MUCUS_FERTILE_AFTER_PEAK` | 3 days | Fertile days continue until 3 days after the peak day | Billings Ovulation Method ("peak + 3") |
+| `LH_TEST_START` | 17 days | Start LH tests on cycle day (shortest cycle − 17) | Clearblue / test-strip guidance (about 17 days before the next period) |
+| `LH_TEST_MAX_DAYS` | 14 days | Testing reminders cover at most 14 days per cycle | Product decision |
 
 ## Wording templates
 
@@ -75,6 +83,34 @@ Background: conception happens only from sex in a six-day span ending on ovulati
 (Wilcox 1995). Most cycle-length variation comes from when ovulation happens; the luteal phase
 is steadier (about 14 days on average, though it varies between people).
 
+## Fertile signs (owner decision, Nov 19, 2026)
+
+Calendar math alone is rough, so the app now learns from body signs (`features/fertility/`).
+Order of trust: a positive LH test this cycle, then fertile-type discharge this cycle, then
+calendar math from her own cycles.
+
+- **Her own luteal phase (`luteal.ts`).** The calendar formulas assume `TYPICAL_LUTEAL` (14) days
+  from ovulation to the next period. Once `PERSONAL_LUTEAL_CYCLES` (2) past cycles had a positive
+  LH test, her luteal phase = next period − (first positive + 1 day), median of up to 6 cycles.
+  Values outside `LUTEAL_MIN`–`LUTEAL_MAX` (7–19) are ignored as likely logging slips. Every
+  calendar day (fertile and ovulation) then moves by 14 − her value. The luteal phase is steadier
+  within one person than across people (Lenton 1984), so this centres the estimate better. It
+  still only applies to fairly regular cycles.
+- **Discharge (`mucus.ts`).** She can log dry, sticky, creamy, watery or egg-white. Watery and
+  egg-white are the fertile-type signs. The latest one this cycle (after the period) is the
+  "peak" so far: likely ovulation peak ± `MUCUS_OVULATION_AROUND_PEAK` (2) days (Hilgers 1978),
+  possible fertile days from 5 days before the earliest likely ovulation (or the first sign, if
+  earlier) to peak + `MUCUS_FERTILE_AFTER_PEAK` (3) (Billings "peak + 3"). It's a body sign, so
+  like a positive test it is shown **even for irregular cycles, while still learning, or late**.
+  The card says it's a sign, not a guarantee, and that days without it aren't safe days.
+- **When to test (`testing.ts`).** Test days run from cycle day shortest − `LH_TEST_START` (17)
+  (strip guidance for irregular cycles; never during the period) to the longest cycle's latest
+  likely ovulation (longest − 12), both moved by her own luteal phase, at most `LH_TEST_MAX_DAYS`
+  (14) days. Shown on the fertile card; optional midday reminders (Settings → Fertile days, off by
+  default, neutral on the lock screen). Stops once this cycle has a positive test.
+- Still never contraception, never a single day, never "safe days"; switching fertile days off
+  in Settings hides all of it, including test reminders.
+
 ## Late period
 
 When today is past the end of the usual window and no period is logged, the window moves
@@ -112,6 +148,9 @@ doctor can help (ACOG). No judgement words, no exclamation marks.
 - Mayo Clinic, *Rhythm method for natural family planning*: https://www.mayoclinic.org/tests-procedures/rhythm-method/about/pac-20390918
 - Cleveland Clinic, *Rhythm method*: https://my.clevelandclinic.org/health/articles/17900-rhythm-method
 - Family Planning Handbook, *Calendar-based methods*: https://fphandbook.org/node/2629
+- Lenton, Landgren, Sexton, *Normal variation in the length of the luteal phase of the menstrual cycle*, BJOG 1984: https://pubmed.ncbi.nlm.nih.gov/6743605/
+- Hilgers, Abraham, Cavanagh, *Natural family planning I. The peak symptom and estimated time of ovulation*, Obstet Gynecol 1978: https://pubmed.ncbi.nlm.nih.gov/662229/
+- Billings Ovulation Method, *The Peak and the rules*: https://billings.life/en/
 - Wilcox, Weinberg, Baird, *Timing of sexual intercourse in relation to ovulation*, NEJM 1995: https://www.nejm.org/doi/full/10.1056/NEJM199512073332301
 - Wilcox, Dunson, Baird, *The timing of the "fertile window"*, BMJ 2000: https://www.bmj.com/content/321/7271/1259
 - Ovia study of ~98,000 people (average luteal phase 13.7 days), summary: https://ro.co/health-guide/research-ovia-study-fertility/
