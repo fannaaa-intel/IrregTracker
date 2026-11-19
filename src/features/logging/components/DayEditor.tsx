@@ -150,7 +150,7 @@ export function DayEditor({
       {mucus !== undefined ? (
         <EditorSection
           title="Discharge (optional)"
-          hint="Egg-white or watery discharge is a sign of fertile days, even when cycles are irregular."
+          hint="Noticed more than one? Pick the wettest or most stretchy. Egg-white or watery is a sign of fertile days, even when cycles are irregular."
           icon={Droplets}
         >
           <MucusPicker value={mucus} onChange={onSetMucus} onClear={onClearMucus} />

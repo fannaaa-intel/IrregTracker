@@ -9,7 +9,8 @@ import { MUCUS_TYPES, mucusHint, mucusLabel, type Mucus } from '../mucus';
 type Props = {
   value: Mucus | null;
   onChange: (type: Mucus) => void;
-  onClear: () => void;
+  /** Omit to hide "Remove discharge" (e.g. when logging several days). */
+  onClear?: () => void;
 };
 
 /** Optional: what discharge looked or felt like that day, driest to most fertile-type. */
@@ -32,9 +33,11 @@ export function MucusPicker({ value, onChange, onClear }: Props) {
       {value !== null ? (
         <>
           <Text style={[typography.caption, { color: colors.textMuted }]}>{mucusHint[value]}</Text>
-          <View style={styles.clear}>
-            <Button variant="quiet" label="Remove discharge" onPress={onClear} />
-          </View>
+          {onClear !== undefined ? (
+            <View style={styles.clear}>
+              <Button variant="quiet" label="Remove discharge" onPress={onClear} />
+            </View>
+          ) : null}
         </>
       ) : null}
     </View>

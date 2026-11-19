@@ -2,8 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { Flow } from '@/theme';
 
-import { BackfillBar } from './BackfillBar';
+import type { MultiChoice } from '../multi';
+
 import { DayEditor } from './DayEditor';
+import { MultiDayBar } from './MultiDayBar';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -115,16 +117,26 @@ describe('DayEditor', () => {
   });
 });
 
-describe('BackfillBar', () => {
-  function renderBar(selectedCount: number) {
-    const handlers = { onFlowChange: jest.fn(), onSave: jest.fn(), onCancel: jest.fn() };
-    const view = render(<BackfillBar selectedCount={selectedCount} flow="medium" {...handlers} />);
+describe('MultiDayBar', () => {
+  function renderBar(selectedCount: number, choice: MultiChoice, canSave = selectedCount > 0) {
+    const handlers = {
+      onKindChange: jest.fn(),
+      onFlowChange: jest.fn(),
+      onToggleSymptom: jest.fn(),
+      onMucusChange: jest.fn(),
+      onSave: jest.fn(),
+      onCancel: jest.fn(),
+    };
+    const view = render(
+      <MultiDayBar selectedCount={selectedCount} choice={choice} canSave={canSave} {...handlers} />,
+    );
     return { handlers, view };
   }
 
   it('cannot save until a day is selected', async () => {
-    const { handlers, view } = renderBar(0);
+    const { handlers, view } = renderBar(0, { kind: 'period', flow: 'medium' });
     await view;
+    expect(screen.getByText('Select the days you had your period')).toBeTruthy();
     const save = screen.getByRole('button', { name: 'Save' });
     expect(save.props.accessibilityState).toMatchObject({ disabled: true });
     await fireEvent.press(save);
@@ -132,12 +144,37 @@ describe('BackfillBar', () => {
   });
 
   it('saves all selected days with the chosen flow', async () => {
-    const { handlers, view } = renderBar(3);
+    const { handlers, view } = renderBar(3, { kind: 'period', flow: 'medium' });
     await view;
     expect(screen.getByText('3 days selected')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Light flow' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save 3 days' }));
     expect(handlers.onFlowChange).toHaveBeenCalledWith('light');
     expect(handlers.onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it('switches what to add, and adds symptoms to every selected day', async () => {
+    const { handlers, view } = renderBar(2, { kind: 'symptoms', symptoms: ['cramps'] });
+    await view;
+    expect(
+      screen.getByRole('radio', { name: 'Add symptoms' }).props.accessibilityState,
+    ).toMatchObject({
+      checked: true,
+    });
+    expect(screen.getByText(/Nothing is removed/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Bloating' }));
+    expect(handlers.onToggleSymptom).toHaveBeenCalledWith('bloating');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to 2 days' }));
+    expect(handlers.onSave).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Add discharge' }));
+    expect(handlers.onKindChange).toHaveBeenCalledWith('discharge');
+  });
+
+  it('logs discharge on several days without a per-day remove button', async () => {
+    const { handlers, view } = renderBar(2, { kind: 'discharge', type: 'egg-white' });
+    await view;
+    expect(screen.queryByRole('button', { name: 'Remove discharge' })).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: /^Discharge, watery\./ }));
+    expect(handlers.onMucusChange).toHaveBeenCalledWith('watery');
   });
 });

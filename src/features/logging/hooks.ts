@@ -24,7 +24,7 @@ export function useDayFlow(date: LocalDate): Flow | null | undefined {
 }
 
 // DESIGN.md §6: a light haptic on logging a day, and nowhere else.
-function confirmLogged(): void {
+export function confirmLogged(): void {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
 }
 
@@ -54,15 +54,13 @@ export function useLogging() {
 
 const monthIndex = ({ year, month }: Month) => year * 12 + month;
 
-/** Month paging, the predicted band, and backfill (multi-select) state for the calendar. */
+/** Month paging, the predicted band, and multi-select state for the calendar (saving: multi-hooks). */
 export function useCalendar(today: LocalDate) {
   const days = usePeriodDays() ?? [];
   const overview = useCycleOverview(today);
-  const { setFlowForDays } = useLogging();
   const [month, setMonth] = useState<Month>(() => monthOf(today));
   const [mode, setMode] = useState<'view' | 'backfill'>('view');
   const [selected, setSelected] = useState<ReadonlySet<LocalDate>>(() => new Set());
-  const [backfillFlow, setBackfillFlow] = useState<Flow>('medium');
   const [visible, setVisible] = useState<ReadonlySet<CalendarLayer>>(
     () => new Set(CALENDAR_LAYERS),
   );
@@ -113,8 +111,8 @@ export function useCalendar(today: LocalDate) {
     mode,
     canGoNext,
     selectedCount: selected.size,
-    backfillFlow,
-    setBackfillFlow,
+    /** Selected days, oldest first. */
+    selectedDates: [...selected].sort(),
     isCurrentMonth: monthIndex(month) === monthIndex(monthOf(today)),
     goToday: () => setMonth(monthOf(today)),
     goPrev: () => setMonth((current) => addMonths(current, -1)),
@@ -131,9 +129,5 @@ export function useCalendar(today: LocalDate) {
         else next.add(date);
         return next;
       }),
-    saveBackfill: async () => {
-      await setFlowForDays([...selected].sort(), backfillFlow);
-      exitBackfill();
-    },
   };
 }

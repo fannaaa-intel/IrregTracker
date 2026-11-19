@@ -23,4 +23,33 @@ export const symptomRepo = {
       }
     });
   },
+
+  /** Adds `types` to every day in `dates`, keeping what's already there. One transaction. */
+  async addToDates(db: Db, dates: readonly LocalDate[], types: readonly Symptom[]): Promise<void> {
+    await runInTransaction(db, async (txn) => {
+      for (const date of dates) {
+        for (const type of types) {
+          await txn.runAsync('INSERT OR IGNORE INTO symptom (date, type) VALUES (?, ?);', [
+            date,
+            type,
+          ]);
+        }
+      }
+    });
+  },
+
+  /** Puts several days back to exactly `types` each (Undo). One transaction. */
+  async restoreMany(
+    db: Db,
+    days: readonly { date: LocalDate; types: readonly Symptom[] }[],
+  ): Promise<void> {
+    await runInTransaction(db, async (txn) => {
+      for (const day of days) {
+        await txn.runAsync('DELETE FROM symptom WHERE date = ?;', [day.date]);
+        for (const type of day.types) {
+          await txn.runAsync('INSERT INTO symptom (date, type) VALUES (?, ?);', [day.date, type]);
+        }
+      }
+    });
+  },
 };

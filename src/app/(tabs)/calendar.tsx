@@ -4,13 +4,15 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { UndoBar } from '@/components/UndoBar';
 import { ScreenTitle } from '@/components/ScreenTitle';
-import { BackfillBar } from '@/features/logging/components/BackfillBar';
 import { CalendarKey } from '@/features/logging/components/CalendarKey';
 import { CalendarMonth } from '@/features/logging/components/CalendarMonth';
 import { LayerChips } from '@/features/logging/components/LayerChips';
 import { MonthSwiper } from '@/features/logging/components/MonthSwiper';
+import { MultiDayBar } from '@/features/logging/components/MultiDayBar';
 import { useCalendar } from '@/features/logging/hooks';
+import { useMultiLog } from '@/features/logging/multi-hooks';
 import { MonthReportCard } from '@/features/reports/components/MonthReportCard';
 import { todayLocal } from '@/lib/date';
 import { spacing, typography, useThemeColors } from '@/theme';
@@ -19,15 +21,23 @@ export default function CalendarScreen() {
   const colors = useThemeColors();
   const router = useRouter();
   const calendar = useCalendar(todayLocal());
+  const multi = useMultiLog();
   const backfill = calendar.mode === 'backfill';
-  // Onboarding opens the calendar with ?backfill=1 to start straight in multi-select mode.
+  // Onboarding opens the calendar with ?backfill=1 to start straight in multi-select mode,
+  // adding period days.
   const params = useLocalSearchParams<{ backfill?: string }>();
   const { startBackfill } = calendar;
+  const { setKind } = multi;
   useEffect(() => {
     if (params.backfill !== '1') return;
+    setKind('period');
     startBackfill();
     router.setParams({ backfill: undefined });
-  }, [params.backfill, startBackfill, router]);
+  }, [params.backfill, startBackfill, setKind, router]);
+
+  const saveSelected = async () => {
+    if (await multi.save(calendar.selectedDates)) calendar.cancelBackfill();
+  };
 
   const onDayPress = (date: string) => {
     if (backfill) calendar.toggleSelected(date);
@@ -40,12 +50,12 @@ export default function CalendarScreen() {
         <View style={styles.header}>
           <ScreenTitle>Calendar</ScreenTitle>
           {backfill ? null : (
-            <Button variant="quiet" label="Add past periods" onPress={calendar.startBackfill} />
+            <Button variant="quiet" label="Log several days" onPress={calendar.startBackfill} />
           )}
         </View>
         {backfill ? (
           <Text style={[typography.body, { color: colors.textMuted }]}>
-            Tap each day you had your period. You can move between months.
+            Tap days to select them, then choose what to add. You can move between months.
           </Text>
         ) : (
           <LayerChips
@@ -84,12 +94,24 @@ export default function CalendarScreen() {
         ) : null}
       </ScrollView>
       {backfill ? (
-        <BackfillBar
+        <MultiDayBar
           selectedCount={calendar.selectedCount}
-          flow={calendar.backfillFlow}
-          onFlowChange={calendar.setBackfillFlow}
-          onSave={calendar.saveBackfill}
+          choice={multi.choice}
+          canSave={multi.canSave(calendar.selectedCount)}
+          onKindChange={multi.setKind}
+          onFlowChange={multi.setFlow}
+          onToggleSymptom={multi.toggleSymptom}
+          onMucusChange={multi.setMucusType}
+          onSave={() => void saveSelected()}
           onCancel={calendar.cancelBackfill}
+        />
+      ) : null}
+      {!backfill && multi.last !== null ? (
+        <UndoBar
+          id={multi.last.id}
+          text={multi.last.text}
+          onUndo={() => void multi.undo()}
+          onHide={multi.dismissLast}
         />
       ) : null}
     </SafeAreaView>

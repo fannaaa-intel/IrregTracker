@@ -55,6 +55,26 @@ export const periodDayRepo = {
     });
   },
 
+  /**
+   * Puts days back exactly as given (Undo after logging several days): a flow upserts the day,
+   * null removes it. One transaction: all or nothing.
+   */
+  async restoreMany(
+    db: Db,
+    days: readonly { date: LocalDate; flow: Flow | null }[],
+    now: string = nowTimestamp(),
+  ): Promise<void> {
+    await runInTransaction(db, async (txn) => {
+      for (const day of days) {
+        if (day.flow === null) {
+          await txn.runAsync('DELETE FROM period_day WHERE date = ?;', [day.date]);
+        } else {
+          await txn.runAsync(UPSERT_SQL, [day.date, day.flow, now, now]);
+        }
+      }
+    });
+  },
+
   /** Every logged period day, oldest first. Small: one row per logged day. */
   async listAll(db: Db): Promise<PeriodDay[]> {
     const rows = await db.getAllAsync<PeriodDayRow>(`${SELECT_COLUMNS} ORDER BY date;`);

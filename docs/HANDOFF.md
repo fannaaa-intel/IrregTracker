@@ -25,6 +25,15 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 6 (Nov 19, log several days, branch `multi-day-logging`, EAS update on runtime 1.2.0)
+
+- Calendar "Log several days" (was "Add past periods"; onboarding still opens it in period mode):
+  pick days, then Period / Symptoms / Discharge (`features/logging/multi.ts`, `multi-hooks.ts`,
+  `MultiDayBar`). Bulk writes and exact Undo restores are single transactions
+  (`upsertMany`/`restoreMany`, `addToDates`, `setMany`). `UndoBar` in `src/components`.
+- Discharge stays one type per day (the method records the most fertile type); the day editor
+  hint now says "Noticed more than one? Pick the wettest or most stretchy."
+
 ## Round 5 (Nov 19, fertile signs, branch `fertile-signs`, EAS update on runtime 1.2.0)
 
 - Discharge logging (`cervical_mucus`, **migration 5**, in backups as `mucus`, schema 5) and a
