@@ -4,7 +4,6 @@
 //   bloom  – two blush blobs grow softly in the corners
 //   ring   – the cycle ring from Home draws around the logo (track, petal arc, blush window)
 //   name   – the app name and a one-line promise rise under the logo
-//   dots   – four petal dots appear one by one (the divider motif)
 //   exit   – everything fades while the logo eases up very slightly, revealing the app
 import { motion } from '../../theme';
 
@@ -18,14 +17,11 @@ export type OpeningTimeline = {
   window: Step;
   name: Step;
   tagline: Step;
-  dots: Step[];
   exit: Step;
   /** When the overlay is gone and can be removed. */
   total: number;
 };
 
-const DOT_COUNT = 4;
-const DOT_STAGGER = 60;
 const NONE: Step = { delay: 0, duration: 0 };
 
 export function openingTimeline(reduceMotion: boolean): OpeningTimeline {
@@ -39,7 +35,6 @@ export function openingTimeline(reduceMotion: boolean): OpeningTimeline {
       window: NONE,
       name: NONE,
       tagline: NONE,
-      dots: [],
       exit,
       total: exit.duration,
     };
@@ -49,13 +44,8 @@ export function openingTimeline(reduceMotion: boolean): OpeningTimeline {
   const window = { delay: 260, duration: 200 };
   const name = { delay: 220, duration: motion.sheet };
   const tagline = { delay: 300, duration: motion.sheet };
-  const dots = Array.from({ length: DOT_COUNT }, (_, i) => ({
-    delay: 420 + i * DOT_STAGGER,
-    duration: 200,
-  }));
-  const lastDot = dots[dots.length - 1];
   // A short, still moment with everything in place before the app appears.
-  const exit = { delay: lastDot.delay + lastDot.duration + 260, duration: motion.sheet };
+  const exit = { delay: tagline.delay + tagline.duration + 260, duration: motion.sheet };
   const hold = 100;
   return {
     hold,
@@ -64,7 +54,6 @@ export function openingTimeline(reduceMotion: boolean): OpeningTimeline {
     window,
     name,
     tagline,
-    dots,
     exit,
     total: hold + exit.delay + exit.duration,
   };

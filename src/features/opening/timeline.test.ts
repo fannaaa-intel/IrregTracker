@@ -5,18 +5,16 @@ describe('openingTimeline', () => {
   const full = openingTimeline(false);
 
   it('keeps every animation at 250 ms or less (CLAUDE.md §6.7)', () => {
-    const steps = [full.bloom, full.ring, full.window, full.name, full.tagline, ...full.dots];
+    const steps = [full.bloom, full.ring, full.window, full.name, full.tagline];
     for (const step of [...steps, full.exit]) {
       expect(step.duration).toBeGreaterThan(0);
       expect(step.duration).toBeLessThanOrEqual(250);
     }
   });
 
-  it('shows four dots one after another, then fades out after the last one', () => {
-    expect(full.dots).toHaveLength(4);
-    full.dots.slice(1).forEach((dot, i) => expect(dot.delay).toBeGreaterThan(full.dots[i].delay));
-    const last = full.dots[3];
-    expect(full.exit.delay).toBeGreaterThanOrEqual(last.delay + last.duration);
+  it('fades out after the tagline, with no row of dots that could look swipeable', () => {
+    expect(full).not.toHaveProperty('dots');
+    expect(full.exit.delay).toBeGreaterThanOrEqual(full.tagline.delay + full.tagline.duration);
     expect(full.total).toBe(full.hold + full.exit.delay + full.exit.duration);
   });
 
@@ -26,7 +24,7 @@ describe('openingTimeline', () => {
   });
 
   it('ends every motion before the exit starts', () => {
-    const steps = [full.bloom, full.ring, full.window, full.name, full.tagline, ...full.dots];
+    const steps = [full.bloom, full.ring, full.window, full.name, full.tagline];
     for (const step of steps) {
       expect(step.delay + step.duration).toBeLessThanOrEqual(full.exit.delay);
     }
@@ -36,9 +34,8 @@ describe('openingTimeline', () => {
     expect(full.total).toBeLessThan(1500);
   });
 
-  it('with Reduce motion: no ring or dots, just a quick fade', () => {
+  it('with Reduce motion: no ring, just a quick fade', () => {
     const reduced = openingTimeline(true);
-    expect(reduced.dots).toEqual([]);
     expect(reduced.ring.duration).toBe(0);
     expect(reduced.bloom.duration).toBe(0);
     expect(reduced.name.duration).toBe(0);

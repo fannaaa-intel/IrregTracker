@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { PetalDots } from '@/components/PetalDots';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { AppearanceSection } from '@/features/appearance/components/AppearanceSection';
 import { AppLockSection, YourDataSection } from '@/features/privacy/components/PrivacySections';
@@ -56,7 +55,6 @@ export default function SettingsScreen() {
             onPress={() => router.push('/onboarding')}
           />
         </Card>
-        <PetalDots />
       </ScrollView>
     </SafeAreaView>
   );

@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/IconButton';
-import { PetalDots } from '@/components/PetalDots';
 import { DoctorCycles } from '@/features/reports/components/DoctorCycles';
 import { DoctorNotes } from '@/features/reports/components/DoctorNotes';
 import { useDoctorSummary } from '@/features/reports/hooks';
@@ -43,7 +42,6 @@ export default function DoctorSummaryScreen() {
             <DoctorNotes summary={summary} />
           </>
         ) : null}
-        <PetalDots />
       </ScrollView>
     </SafeAreaView>
   );

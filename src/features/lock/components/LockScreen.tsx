@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Blob } from '@/components/Blob';
 import { Button } from '@/components/Button';
-import { radius, spacing, typography, useThemeColors } from '@/theme';
+import { spacing, typography, useThemeColors } from '@/theme';
 
 type Props = {
   onUnlock: () => void;
@@ -27,11 +27,6 @@ export function LockScreen({ onUnlock, autoPrompt = true }: Props) {
       style={[StyleSheet.absoluteFill, styles.screen, { backgroundColor: colors.bg }]}
     >
       <Blob size={280} style={styles.blob} />
-      <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no">
-        {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={[styles.dot, { backgroundColor: colors.petal }]} />
-        ))}
-      </View>
       <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
         Locked
       </Text>
@@ -39,8 +34,6 @@ export function LockScreen({ onUnlock, autoPrompt = true }: Props) {
     </View>
   );
 }
-
-const DOT = spacing.sm;
 
 const styles = StyleSheet.create({
   screen: {
@@ -52,14 +45,5 @@ const styles = StyleSheet.create({
   blob: {
     top: -spacing.xxxl * 1.5,
     right: -spacing.xxxl * 1.5,
-  },
-  dots: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  dot: {
-    width: DOT,
-    height: DOT,
-    borderRadius: radius.pill,
   },
 });

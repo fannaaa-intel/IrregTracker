@@ -87,11 +87,11 @@ Use these sparingly. One or two per screen is enough.
 
 1. **Cycle ring (Home)**: a thin circular track (`border`, 10px stroke) with a `petal` arc showing progress through the median cycle. The predicted window shows as a `blush` arc segment on the same ring. A big "Day 18" sits in the center, with "of usually 31–38" under it in `textMuted`.
 2. **Soft blobs**: 1–2 organic SVG blob shapes in `blush` at 40–60% opacity, partly off-screen behind the Home header and the onboarding cards. They are static, or drift very slowly (respect Reduce Motion).
-3. **Petal dots**: tiny 4-dot clusters (`petal`) used as section dividers and empty-state decorations.
+3. **No decorative dot rows** (owner, Nov 19, 2026): the old petal-dot dividers looked like page dots and made people try to swipe. Rows of small dots are reserved for real pagination (the welcome cards).
 4. **Droplet marks**: a simple rounded droplet icon for flow (1–3 droplets). It's also the app's core icon motif.
 5. **Dashed window band**: on the calendar, predicted days get a `blush` dashed rounded outline that connects across the days, plus "Likely window" in the legend.
 6. **Line icons**: `lucide-react-native`, stroke width 1.5, size 22, color `textMuted` (or `primary` when active).
-7. **Empty states**: one small blob + petal dots + one friendly sentence ("Nothing logged yet. Tap a day to start.").
+7. **Empty states**: one small blob + one friendly sentence ("Nothing logged yet. Tap a day to start.").
 
 8. **Soft feminine accents** (owner request, Nov 18, 2026): a simple five-petal `Flower` and a four-point `Sparkle` (`src/components/Ornaments.tsx`), drawn in `blush`/`petal`. A small flower sits beside each screen title, three tiny sparkles around the Home ring and the opening ring, a flower on "Today's note". Hearts mark sex days only. One or two accents per screen, always decorative (hidden from screen readers).
 9. **Today's note** (Home): a soft blush-to-white wash card with a petal bar feel and the day's kind-note phrase.
@@ -127,7 +127,7 @@ Avoid: cartoon characters, glitter, gradients across whole screens, busy flower 
 - Durations: 150 ms (press), 250 ms (sheet/modal). Ease-out.
 - Haptics: light impact on logging a day; nothing else.
 - Respect `AccessibilityInfo.isReduceMotionEnabled`. When it's on, there's no blob drift and no ring animation.
-- **Opening** (~1.3 s): blobs bloom, the cycle ring draws around the logo with its window arc and two sparkles, the name and promise rise, four petal dots, then a soft fade into the app. Each motion ≤ 250 ms.
+- **Opening** (~1.3 s): blobs bloom, the cycle ring draws around the logo with its window arc and two sparkles, the name and promise rise, then a soft fade into the app. Each motion ≤ 250 ms.
 - **Screens**: content rises in once with a 60 ms stagger (`FadeIn`). The Home ring's arc sweeps in; a small dot marks today.
 - **Ambient**: only very slow drifts (Home blob ~10 s, welcome blobs ~9 s, welcome pictures orbit/float). **No pulsing** anywhere (owner decision).
 - **Welcome cards**: pictures keep a calm loop while their card is showing, text rises in line by line, a petal pill slides between the page dots.

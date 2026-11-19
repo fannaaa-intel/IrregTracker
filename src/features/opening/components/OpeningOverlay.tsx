@@ -5,7 +5,6 @@ import { Blob } from '@/components/Blob';
 import {
   darkColors,
   lightColors,
-  radius,
   spacing,
   typography,
   useReduceMotion,
@@ -16,7 +15,6 @@ import { getPhoneSchemeAtLaunch } from '../../appearance/store';
 import { OPENING_NAME, OPENING_TAGLINE, openingTimeline, type Step } from '../timeline';
 import { OpeningRing, RING_SIZE, rise } from './OpeningRing';
 
-const DOT = 6;
 const BLOB = 280;
 
 type Props = { onDone: () => void };
@@ -33,7 +31,7 @@ const timing = (value: Animated.Value, step: Step, native = true) =>
 
 /**
  * Opening animation (DESIGN.md §4, §6): picks up from the native splash frame, blooms two soft
- * blobs, draws the cycle ring around the logo, lifts the name and four petal dots into place, then
+ * blobs, draws the cycle ring around the logo, lifts the name and tagline into place, then
  * fades into the app. Decorative only: hidden from screen readers, and a quick fade with Reduce
  * motion on.
  */
@@ -47,7 +45,6 @@ export function OpeningOverlay({ onDone }: Props) {
     window: new Animated.Value(0),
     name: new Animated.Value(0),
     tagline: new Animated.Value(0),
-    dots: [0, 1, 2, 3].map(() => new Animated.Value(0)),
     exit: new Animated.Value(0),
     bgMix: new Animated.Value(0),
   }));
@@ -67,7 +64,6 @@ export function OpeningOverlay({ onDone }: Props) {
             timing(v.window, t.window, false),
             timing(v.name, t.name),
             timing(v.tagline, t.tagline),
-            ...t.dots.map((step, i) => timing(v.dots[i], step)),
           ]),
       timing(v.exit, t.exit),
     ]);
@@ -126,14 +122,6 @@ export function OpeningOverlay({ onDone }: Props) {
         >
           {OPENING_TAGLINE}
         </Animated.Text>
-        <View style={styles.dots}>
-          {v.dots.map((value, i) => (
-            <Animated.View
-              key={i}
-              style={[styles.dot, { backgroundColor: colors.petal }, rise(value, spacing.xs)]}
-            />
-          ))}
-        </View>
       </View>
     </Animated.View>
   );
@@ -173,15 +161,5 @@ const styles = StyleSheet.create({
   },
   text: {
     textAlign: 'center',
-  },
-  dots: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  dot: {
-    width: DOT,
-    height: DOT,
-    borderRadius: radius.pill,
   },
 });

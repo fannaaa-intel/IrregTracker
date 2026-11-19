@@ -7,7 +7,6 @@ import { Card } from '@/components/Card';
 import { DriftBlob } from '@/components/DriftBlob';
 import { FadeIn } from '@/components/FadeIn';
 import { Flower } from '@/components/Ornaments';
-import { PetalDots } from '@/components/PetalDots';
 import { CheckInCard } from '@/features/checkins/components/CheckInCard';
 import { useCheckIn } from '@/features/checkins/hooks';
 import { CycleRing } from '@/features/cycles/components/CycleRing';
@@ -169,7 +168,6 @@ export default function HomeScreen() {
         <FadeIn index={6}>
           <NoteCard phrase={phraseForDay(today)} />
         </FadeIn>
-        <PetalDots />
       </ScrollView>
     </SafeAreaView>
   );
