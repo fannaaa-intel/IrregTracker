@@ -82,6 +82,21 @@ forward to start today (same width) and confidence drops to low, as Clue and Fit
 card says how many days later than the usual range it is and asks her to log the first day if it
 already started. The 90-day doctor note still applies.
 
+## Check-in questions (Nov 19, 2026)
+
+Two calm questions on Home keep her data accurate (`features/checkins/`). They use existing
+thresholds only, never diagnose, and an answered question doesn't come back.
+
+- **"Still on your period?"** Asked 1 to `PERIOD_MERGE_GAP` (2) days after the last logged period
+  day, while logging today would still join the same period. "Yes, log today" opens today's editor;
+  "No, it ended" stops the question for this period. An evening reminder (8 PM, the day after the
+  last logged day) asks the same; lock-screen text stays neutral unless details are on.
+- **"Was anything different that month?"** Asked once about the latest closed cycle when it
+  differs from her usual length (median of up to 12 other counted cycles, at least
+  `MIN_CYCLES_FOR_PREDICTION` of them) by `VARIATION_FLAG` (8) days or more, the same line used for
+  "irregular". Picking a reason tags the cycle and leaves it out of predictions, so one odd month
+  doesn't skew the next window. "No, it was a normal month" keeps it counted.
+
 ## Safer sex wording
 
 When she logs sex, the app shows one calm line: condoms are the only method that lowers the

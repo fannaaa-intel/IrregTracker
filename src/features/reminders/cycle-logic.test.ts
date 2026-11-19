@@ -86,3 +86,38 @@ describe('normalizeCycleReminders', () => {
     expect(normalizeCycleReminders({ enabled: false })).toEqual({ enabled: false, details: false });
   });
 });
+
+describe('period end check-in', () => {
+  const lastDay = addDays(regular.lastStart, 4);
+  const withEnd = (now: ReturnType<typeof at>, details = true) => {
+    const { prediction, fertile } = overviewOn(now.date);
+    return planCycleReminders(
+      { prediction, fertile, periodEnd: { lastDay } },
+      { enabled: true, details },
+      now,
+      'en-US',
+    ).filter((r) => r.kind === 'period-end-check');
+  };
+
+  it('asks at 8 PM the evening after the last logged period day', () => {
+    expect(withEnd(at(lastDay, 10)).map((r) => [r.date, r.hour])).toEqual([
+      [addDays(lastDay, 1), 20],
+    ]);
+    expect(withEnd(at(lastDay, 10))[0].body).toMatch(/^Still on your period\?/);
+  });
+
+  it('is dropped once that evening has passed, and neutral without details', () => {
+    expect(withEnd(at(addDays(lastDay, 1), 20, 1))).toEqual([]);
+    expect(withEnd(at(lastDay, 10), false)[0].body).toBe(NEUTRAL_BODY);
+  });
+
+  it('is planned even while predictions are still learning', () => {
+    const learning = { state: 'learning', cyclesCounted: 1, cyclesNeeded: 2 } as const;
+    const plan = planCycleReminders(
+      { prediction: learning, fertile: null, periodEnd: { lastDay } },
+      ON,
+      at(lastDay, 10),
+    );
+    expect(plan.map((r) => r.kind)).toEqual(['period-end-check']);
+  });
+});

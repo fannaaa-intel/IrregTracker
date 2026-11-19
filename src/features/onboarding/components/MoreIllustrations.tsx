@@ -1,4 +1,4 @@
-import { Flower2, Heart } from 'lucide-react-native';
+import { Droplet, Flower2, Heart } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
@@ -8,8 +8,15 @@ import { ILLUSTRATION_SIZE, illustrationStyles, type IllustrationProps } from '.
 import { float, pop, useAmbient, useEntrance } from './illustration-motion';
 
 const SIZE = ILLUSTRATION_SIZE;
+const LOG_CARD = SIZE * 0.36; // ~60
+const LOG_ICON = spacing.xl + spacing.xs; // 28
+const DOT = spacing.sm - 2; // 6
 
-/** Card 2: a few things she can log float gently, like soft notes on a page. */
+/**
+ * Card 2: a small day-log card in the middle of a soft circle (a droplet and three logged dots),
+ * with a few things she can log floating around it like soft notes on a page. The centre card
+ * doesn't wait for the entrance, so the circle is never empty.
+ */
 export function TrackIllustration({ active, reduceMotion }: IllustrationProps) {
   const colors = useThemeColors();
   const items = useEntrance(active, reduceMotion, 4);
@@ -34,7 +41,22 @@ export function TrackIllustration({ active, reduceMotion }: IllustrationProps) {
 
   return (
     <View style={illustrationStyles.box}>
-      <View style={[styles.glow, { backgroundColor: colors.surfaceTint }]} />
+      <View style={[styles.glow, { backgroundColor: colors.surfaceTint }]}>
+        <Animated.View
+          style={[
+            styles.logCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+            float(drift, spacing.xs),
+          ]}
+        >
+          <Droplet size={LOG_ICON} strokeWidth={1.5} color={colors.primary} fill={colors.primary} />
+          <View style={styles.dots}>
+            {[colors.petal, colors.blush, colors.petal].map((color, i) => (
+              <View key={i} style={[styles.dot, { backgroundColor: color }]} />
+            ))}
+          </View>
+        </Animated.View>
+      </View>
       {pill(label('Cramps'), 0, { top: spacing.lg, left: 0 }, -spacing.sm)}
       {pill(
         <Heart size={16} strokeWidth={2} color={colors.primary} fill={colors.primary} />,
@@ -124,6 +146,26 @@ const styles = StyleSheet.create({
   glow: {
     width: SIZE * 0.6,
     height: SIZE * 0.6,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logCard: {
+    width: LOG_CARD,
+    height: LOG_CARD,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs + 2,
+  },
+  dots: {
+    flexDirection: 'row',
+    gap: spacing.xs - 1,
+  },
+  dot: {
+    width: DOT,
+    height: DOT,
     borderRadius: radius.pill,
   },
   item: {

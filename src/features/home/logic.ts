@@ -3,6 +3,7 @@ import { diffDays, type LocalDate } from '../../lib/date';
 import type { Flow } from '../../theme';
 import type { OpenCycle } from '../cycles/logic';
 import { inRange, type FertileEstimate } from '../fertility/logic';
+import { PERIOD_MERGE_GAP } from '../flags/thresholds';
 import type { Protection } from '../intimacy/logic';
 import { flowLabel } from '../logging/logic';
 import type { Prediction } from '../prediction/logic';
@@ -75,4 +76,22 @@ export function phaseHint({ today, prediction, open, fertile }: HintInput): Phas
     return { kind: 'soon', text: `Period likely in ${toStart}–${days(toEnd)}` };
   }
   return { kind: 'cycle', text: `Day ${day} of your cycle` };
+}
+
+/**
+ * The big button under the ring. It always opens today's editor; the words match the moment:
+ * "Edit today" once a flow is logged, "Log today's flow" while a period is still going (logging
+ * today would join it), otherwise "Log period".
+ */
+export function logButtonLabel(
+  open: OpenCycle | null,
+  today: LocalDate,
+  todayFlow: Flow | null,
+): string {
+  if (todayFlow !== null) return 'Edit today';
+  if (open !== null) {
+    const gap = diffDays(today, open.period.end);
+    if (gap >= 1 && gap <= PERIOD_MERGE_GAP) return "Log today's flow";
+  }
+  return 'Log period';
 }

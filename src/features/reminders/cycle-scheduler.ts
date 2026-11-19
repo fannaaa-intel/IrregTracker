@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 import { settingRepo } from '../../db/repositories/setting-repo';
 import type { Db } from '../../db/types';
 import { atLocalTime, localClock } from '../../lib/date';
+import { periodEndReminder } from '../checkins/logic';
 import { loadCycleOverview } from '../cycles/load';
 import { isCycleReminderId, normalizeCycleReminders, planCycleReminders } from './cycle-logic';
 import { configureNotifications, notificationsAllowed } from './scheduler';
@@ -47,8 +48,13 @@ export async function syncCycleReminders(db: Db): Promise<void> {
   const now = localClock();
   const overview = await loadCycleOverview(db, now.date);
   const fertileOn = await settingRepo.isFertileDaysOn(db);
+  const dismissed = await settingRepo.getDismissedFlags(db);
   const plan = planCycleReminders(
-    { prediction: overview.prediction, fertile: fertileOn ? overview.fertile : null },
+    {
+      prediction: overview.prediction,
+      fertile: fertileOn ? overview.fertile : null,
+      periodEnd: periodEndReminder(overview.history.open, now.date, dismissed),
+    },
     settings,
     now,
   );

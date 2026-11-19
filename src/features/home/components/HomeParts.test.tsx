@@ -1,33 +1,72 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Text } from 'react-native';
 
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { SavedNote } from '@/features/logging/components/SavedNote';
 
 import { NoteCard } from './NoteCard';
 import { PhaseChip } from './PhaseChip';
-import { TodayCard } from './TodayCard';
+import { weekStrip } from '../week';
+import { LogToday } from './LogToday';
+import { MoreAboutCycle } from './MoreAboutCycle';
+import { WeekStrip } from './WeekStrip';
 
-describe('TodayCard', () => {
-  it('invites logging when nothing is logged', async () => {
-    const onLog = jest.fn();
-    await render(<TodayCard log={{ flow: null, symptoms: [], protection: null }} onLog={onLog} />);
-    expect(screen.getByText(/Nothing logged yet/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Log today' }));
-    expect(onLog).toHaveBeenCalledTimes(1);
-  });
-
-  it('lists what is logged and offers to edit it', async () => {
+describe('LogToday', () => {
+  it('shows the label and invites logging when nothing is logged', async () => {
+    const onPress = jest.fn();
     await render(
-      <TodayCard
-        log={{ flow: 'light', symptoms: ['cramps'], protection: 'protected' }}
-        onLog={jest.fn()}
+      <LogToday
+        label="Log period"
+        log={{ flow: null, symptoms: [], protection: null }}
+        onPress={onPress}
       />,
     );
-    expect(screen.getByText('Light flow')).toBeTruthy();
-    expect(screen.getByText('Cramps')).toBeTruthy();
-    expect(screen.getByText('Sex, protected')).toBeTruthy();
+    expect(screen.getByText(/all in one place/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Log period' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("sums up what's logged today", async () => {
+    await render(
+      <LogToday
+        label="Edit today"
+        log={{ flow: 'light', symptoms: ['cramps'], protection: 'protected' }}
+        onPress={jest.fn()}
+      />,
+    );
+    expect(screen.getByText('Today: Light flow · Cramps · Sex, protected')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Edit today' })).toBeTruthy();
+  });
+});
+
+describe('WeekStrip', () => {
+  it('reads each day like the calendar and opens past days', async () => {
+    const onDayPress = jest.fn();
+    const days = weekStrip('2026-11-19', {
+      flows: new Map([['2026-11-18', 'medium']]),
+      window: null,
+    });
+    await render(<WeekStrip days={days} onDayPress={onDayPress} />);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'November 18, period day, medium flow' }),
+    );
+    expect(onDayPress).toHaveBeenCalledWith('2026-11-18');
+    expect(screen.getByRole('button', { name: 'November 20, nothing logged' })).toBeDisabled();
+  });
+});
+
+describe('MoreAboutCycle', () => {
+  it('opens and closes the extra cards', async () => {
+    await render(
+      <MoreAboutCycle>
+        <Text>Phase details</Text>
+      </MoreAboutCycle>,
+    );
+    expect(screen.queryByText('Phase details')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'More about this cycle' }));
+    expect(screen.getByText('Phase details')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Show less' }));
+    expect(screen.queryByText('Phase details')).toBeNull();
   });
 });
 

@@ -97,6 +97,9 @@ Use these sparingly. One or two per screen is enough.
 9. **Today's note** (Home): a soft blush-to-white wash card with a petal bar feel and the day's kind-note phrase.
 10. **Phase chip** (Home): one pill under the ring that changes with the cycle ("Period day 2", "Possible fertile day", "Period likely in 4–9 days"). Fertile kinds use `fertile` + `calm`.
 
+11. **Week strip** (Home, Nov 19, 2026): today and 3 days on each side, drawn with the calendar's own day cells and bands (flow fill + droplets, dashed likely window, fertile band, today ring). Past days and today open the day editor; future days are disabled.
+12. **Home order** (Nov 19, 2026): week strip → ring + phase chip → one big log button ("Log period", "Log today's flow" or "Edit today", with today's log as a caption) → at most one card (a check-in question, else a flag) → next period. The phase and fertile cards fold into "More about this cycle", except on a possible fertile day, when the fertile card (with its "not contraception" line) stays in view.
+
 Avoid: cartoon characters, glitter, gradients across whole screens, busy flower patterns, and stock "feminine" clip-art. The UW study found users disliked pink, flowery *wallpaper*; we keep pink and the small ornaments as *accents*.
 
 ---

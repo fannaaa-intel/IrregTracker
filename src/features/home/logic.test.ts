@@ -1,7 +1,8 @@
 import { addDays } from '../../lib/date';
 import { regular } from '../__fixtures__/histories';
 import { buildOverview } from '../cycles/overview';
-import { greetingFor, phaseHint, todayLines } from './logic';
+import { deriveCycles } from '../cycles/logic';
+import { greetingFor, logButtonLabel, phaseHint, todayLines } from './logic';
 
 describe('greetingFor', () => {
   it.each([
@@ -69,5 +70,26 @@ describe('phaseHint', () => {
 
   it('shows the plain cycle day when nothing else applies', () => {
     expect(at(5, false)).toEqual({ kind: 'cycle', text: 'Day 6 of your cycle' });
+  });
+});
+
+describe('logButtonLabel', () => {
+  // regular: the current period runs lastStart … lastStart + 4.
+  const { open } = deriveCycles(regular.days);
+  const label = (offset: number, flow: 'medium' | null = null) =>
+    logButtonLabel(open, addDays(regular.lastStart, offset), flow);
+
+  it('says "Edit today" once a flow is logged today', () => {
+    expect(label(2, 'medium')).toBe('Edit today');
+  });
+
+  it("offers today's flow 1–2 days after the last period day, not 3", () => {
+    expect(label(5)).toBe("Log today's flow");
+    expect(label(6)).toBe("Log today's flow");
+    expect(label(7)).toBe('Log period');
+  });
+
+  it('says "Log period" with nothing logged', () => {
+    expect(logButtonLabel(null, regular.lastStart, null)).toBe('Log period');
   });
 });

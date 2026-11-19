@@ -20,7 +20,8 @@ const ID_PREFIX = 'cycle-reminder-';
 export const CYCLE_REMINDER_TITLE = 'Reminder from Cycle';
 export const NEUTRAL_BODY = 'Time for a quick check-in. Tap to open.';
 
-export type CycleReminderKind = 'period-soon' | 'period-check' | 'late-check' | 'fertile-soon';
+export type CycleReminderKind =
+  'period-soon' | 'period-check' | 'late-check' | 'fertile-soon' | 'period-end-check';
 
 export type PlannedReminder = {
   id: string;
@@ -47,20 +48,57 @@ function isAfter(date: LocalDate, hour: number, now: Clock): boolean {
   return days > 0 || (days === 0 && hour * 60 > now.hour * 60 + now.minute);
 }
 
+type Inputs = {
+  prediction: Prediction;
+  /** Null when fertile days are off or unknown. */
+  fertile: FertileEstimate | null;
+  /** The current period's last logged day, while "Still on your period?" is open (checkins). */
+  periodEnd?: { lastDay: LocalDate } | null;
+};
+
 /**
- * Reminders from now on, soonest first. `fertile` is null when fertile days are off or unknown.
- * Re-planned whenever the app opens or something is logged, so they follow her latest data.
+ * Reminders from now on, soonest first. Re-planned whenever the app opens or something is
+ * logged, so they follow her latest data: logging the next period day moves the "still on your
+ * period?" check-in to the evening after it.
  */
 export function planCycleReminders(
-  { prediction, fertile }: { prediction: Prediction; fertile: FertileEstimate | null },
+  { prediction, fertile, periodEnd = null }: Inputs,
   settings: CycleReminderSettings,
   now: Clock,
   locale?: string,
 ): PlannedReminder[] {
-  if (!settings.enabled || prediction.state !== 'window') return [];
-  const { usual } = prediction;
+  if (!settings.enabled) return [];
   const plan: Omit<PlannedReminder, 'id' | 'title' | 'minute'>[] = [];
 
+  if (periodEnd !== null) {
+    plan.push({
+      kind: 'period-end-check',
+      date: addDays(periodEnd.lastDay, 1),
+      hour: EVENING,
+      body: 'Still on your period? Tap to log today, or let the app know it ended.',
+    });
+  }
+  if (prediction.state === 'window') planWindow(plan, prediction, fertile, locale);
+
+  return plan
+    .filter((r) => isAfter(r.date, r.hour, now))
+    .sort((a, b) => diffDays(a.date, b.date) || a.hour - b.hour)
+    .map((r) => ({
+      ...r,
+      id: `${ID_PREFIX}${r.kind}-${r.date}`,
+      minute: 0,
+      title: CYCLE_REMINDER_TITLE,
+      body: settings.details ? r.body : NEUTRAL_BODY,
+    }));
+}
+
+function planWindow(
+  plan: Omit<PlannedReminder, 'id' | 'title' | 'minute'>[],
+  prediction: Extract<Prediction, { state: 'window' }>,
+  fertile: FertileEstimate | null,
+  locale?: string,
+): void {
+  const { usual } = prediction;
   if (prediction.daysLate === 0) {
     plan.push({
       kind: 'period-soon',
@@ -91,17 +129,6 @@ export function planCycleReminders(
       body: `Possible fertile days start tomorrow, likely between ${range(fertile.fertile.start, fertile.fertile.end, locale)}. If you're not planning a pregnancy, use protection like condoms.`,
     });
   }
-
-  return plan
-    .filter((r) => isAfter(r.date, r.hour, now))
-    .sort((a, b) => diffDays(a.date, b.date) || a.hour - b.hour)
-    .map((r) => ({
-      ...r,
-      id: `${ID_PREFIX}${r.kind}-${r.date}`,
-      minute: 0,
-      title: CYCLE_REMINDER_TITLE,
-      body: settings.details ? r.body : NEUTRAL_BODY,
-    }));
 }
 
 /** Reads stored settings defensively; anything unexpected falls back to the defaults. */

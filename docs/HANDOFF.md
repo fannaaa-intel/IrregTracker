@@ -25,6 +25,21 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 4 (Nov 19, Home quick log, branch `home-quick-log`, EAS update on runtime 1.2.0)
+
+- Home simplified (DESIGN.md §4.11–12): week strip (`features/home/week.ts`, calendar cells and
+  bands) → ring → one big log button (`logButtonLabel`; replaces `TodayCard`) → one card (check-in
+  first, else flag) → next period. Phase + fertile cards fold into "More about this cycle"; the
+  fertile card stays visible on a possible fertile day.
+- Check-ins (`features/checkins/`, HEALTH_RULES.md "Check-in questions"): "Still on your
+  period?" (+ 8 PM reminder kind `period-end-check`) and "Was anything different that month?"
+  (tags the cycle). Answers reuse the `dismissed_flags` setting with `period-end:` /
+  `unusual-cycle:` ids, so no migration.
+- Logo: `splash-icon.png` is now transparent (calendar, swoosh and sparkle only; source
+  `assets/branding/logo-transparent.png`). The in-app opening uses it at once via the update;
+  the native splash only changes with the next APK build. Launcher icons are unchanged.
+- Welcome card 2: a day-log card now sits inside the circle, so it's never empty.
+
 ## Round 3 (Nov 19, EAS update on runtime 1.2.0)
 
 - **Fertility fix (from her screenshot):** the calendar method marked almost a whole month for
