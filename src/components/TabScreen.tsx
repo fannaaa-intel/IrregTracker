@@ -1,0 +1,52 @@
+import { useState, type ReactNode } from 'react';
+import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useTopSpace, useThemeColors } from '@/theme';
+
+import { TopScrim } from './TopScrim';
+
+type Props = {
+  children: ReactNode;
+  /** Padding and gaps for the scrolling content; the top padding is added here. */
+  contentStyle?: StyleProp<ViewStyle>;
+  /** Decoration drawn behind the content, e.g. the Home blob. */
+  backdrop?: ReactNode;
+  /** Fixed things drawn over the content, e.g. bottom bars. */
+  overlay?: ReactNode;
+};
+
+/**
+ * A tab screen's scrolling page. Content starts below the status bar with room to breathe (more
+ * on taller phones), and scrolls up under a soft fade instead of being cut off at the status bar.
+ */
+export function TabScreen({ children, contentStyle, backdrop, overlay }: Props) {
+  const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const topSpace = useTopSpace();
+  const [scrollY] = useState(() => new Animated.Value(0));
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.bg }]}>
+      {backdrop}
+      <Animated.ScrollView
+        contentContainerStyle={[contentStyle, { paddingTop: insets.top + topSpace }]}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: true,
+        })}
+      >
+        {children}
+      </Animated.ScrollView>
+      <TopScrim inset={insets.top} scrollY={scrollY} />
+      {overlay}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+});

@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { ScreenTitle } from '@/components/ScreenTitle';
+import { TabScreen } from '@/components/TabScreen';
 import { CycleBarChart } from '@/features/cycles/components/CycleBarChart';
 import { CycleRow } from '@/features/cycles/components/CycleRow';
 import { StatsRow } from '@/features/cycles/components/StatsRow';
@@ -101,23 +101,17 @@ export default function HistoryScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenTitle>History</ScreenTitle>
-        {body}
-      </ScrollView>
-    </SafeAreaView>
+    <TabScreen contentStyle={styles.content}>
+      <ScreenTitle>History</ScreenTitle>
+      {body}
+    </TabScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
   content: {
     gap: spacing.xl,
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
     paddingBottom: spacing.xxl,
   },
 });

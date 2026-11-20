@@ -1,12 +1,12 @@
 import { Redirect, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { DriftBlob } from '@/components/DriftBlob';
 import { FadeIn } from '@/components/FadeIn';
 import { Flower } from '@/components/Ornaments';
+import { TabScreen } from '@/components/TabScreen';
 import { BackupCard } from '@/features/backup/components/BackupCard';
 import { useBackupReminder } from '@/features/backup/reminder-hooks';
 import { CheckInCard } from '@/features/checkins/components/CheckInCard';
@@ -85,114 +85,109 @@ export default function HomeScreen() {
   ) : null;
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>
-      <DriftBlob size={260} style={styles.blob} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <FadeIn style={styles.header}>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>
-            {format(today, { month: 'long', withWeekday: true })}
+    <TabScreen
+      contentStyle={styles.content}
+      backdrop={<DriftBlob size={260} style={styles.blob} />}
+    >
+      <FadeIn style={styles.header}>
+        <Text style={[typography.caption, { color: colors.textMuted }]}>
+          {format(today, { month: 'long', withWeekday: true })}
+        </Text>
+        <View style={styles.titleRow}>
+          <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
+            {greetingFor(localHour())}
           </Text>
-          <View style={styles.titleRow}>
-            <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
-              {greetingFor(localHour())}
-            </Text>
-            <Flower size={spacing.xl} color={colors.blush} centerColor={colors.petal} />
-          </View>
+          <Flower size={spacing.xl} color={colors.blush} centerColor={colors.petal} />
+        </View>
+      </FadeIn>
+
+      {strip !== undefined ? (
+        <FadeIn index={1}>
+          <WeekStrip days={strip} onDayPress={logDay} />
         </FadeIn>
+      ) : null}
 
-        {strip !== undefined ? (
-          <FadeIn index={1}>
-            <WeekStrip days={strip} onDayPress={logDay} />
-          </FadeIn>
-        ) : null}
-
-        {overview === undefined ? null : open === null ? (
-          <FadeIn index={2}>
-            <Card>
-              <Text style={[typography.heading, { color: colors.text }]}>Nothing logged yet</Text>
-              <Text style={[typography.body, { color: colors.textMuted }]}>
-                Log today, or add your last few periods so predictions can start sooner.
-              </Text>
-              <Button label="Log today" onPress={logToday} />
-              <Button
-                variant="quiet"
-                label="Add past periods"
-                onPress={() => router.navigate('/calendar')}
-              />
-            </Card>
-          </FadeIn>
-        ) : (
-          <>
-            {ring !== null ? (
-              <FadeIn index={2} style={styles.ringBlock}>
-                <CycleRing model={ring} />
-                {hint !== null ? <PhaseChip hint={hint} /> : null}
-              </FadeIn>
-            ) : null}
-            {todayLog !== undefined ? (
-              <FadeIn index={3}>
-                <LogToday
-                  label={logButtonLabel(open, today, todayLog.flow)}
-                  log={todayLog}
-                  onPress={logToday}
-                />
-              </FadeIn>
-            ) : null}
-            {checkIn !== null ? (
-              <FadeIn index={4}>
-                <CheckInCard
-                  checkIn={checkIn}
-                  onLogToday={logToday}
-                  onAnswer={(id) => void answer(id)}
-                  onTag={(start, reason) => void tag(start, reason)}
-                />
-              </FadeIn>
-            ) : flag !== null ? (
-              <FadeIn index={4}>
-                <FlagCard
-                  flag={flag}
-                  onWhy={() =>
-                    router.push({ pathname: '/flag/[type]', params: { type: flag.type } })
-                  }
-                  onDismiss={() => void dismiss(flag.id)}
-                />
-              </FadeIn>
-            ) : backup.nudge != null ? (
-              <FadeIn index={4}>
-                <BackupCard
-                  nudge={backup.nudge}
-                  onBackUp={() => router.push('/backup/export')}
-                  onNotNow={() => void backup.snooze()}
-                />
-              </FadeIn>
-            ) : null}
-            <FadeIn index={5}>
-              <PredictionCard
-                prediction={overview.prediction}
-                onLogMissedStart={() => router.navigate('/calendar')}
+      {overview === undefined ? null : open === null ? (
+        <FadeIn index={2}>
+          <Card>
+            <Text style={[typography.heading, { color: colors.text }]}>Nothing logged yet</Text>
+            <Text style={[typography.body, { color: colors.textMuted }]}>
+              Log today, or add your last few periods so predictions can start sooner.
+            </Text>
+            <Button label="Log today" onPress={logToday} />
+            <Button
+              variant="quiet"
+              label="Add past periods"
+              onPress={() => router.navigate('/calendar')}
+            />
+          </Card>
+        </FadeIn>
+      ) : (
+        <>
+          {ring !== null ? (
+            <FadeIn index={2} style={styles.ringBlock}>
+              <CycleRing model={ring} />
+              {hint !== null ? <PhaseChip hint={hint} /> : null}
+            </FadeIn>
+          ) : null}
+          {todayLog !== undefined ? (
+            <FadeIn index={3}>
+              <LogToday
+                label={logButtonLabel(open, today, todayLog.flow)}
+                log={todayLog}
+                onPress={logToday}
               />
             </FadeIn>
-            {fertileToday && fertileCard !== null ? <FadeIn index={5}>{fertileCard}</FadeIn> : null}
-            {phase !== null || (!fertileToday && fertileCard !== null) ? (
-              <MoreAboutCycle>
-                {phase !== null ? <PhaseCard info={phase} /> : null}
-                {fertileToday ? null : fertileCard}
-              </MoreAboutCycle>
-            ) : null}
-          </>
-        )}
-        <FadeIn index={6}>
-          <NoteCard phrase={phraseForDay(today)} />
-        </FadeIn>
-      </ScrollView>
-    </SafeAreaView>
+          ) : null}
+          {checkIn !== null ? (
+            <FadeIn index={4}>
+              <CheckInCard
+                checkIn={checkIn}
+                onLogToday={logToday}
+                onAnswer={(id) => void answer(id)}
+                onTag={(start, reason) => void tag(start, reason)}
+              />
+            </FadeIn>
+          ) : flag !== null ? (
+            <FadeIn index={4}>
+              <FlagCard
+                flag={flag}
+                onWhy={() => router.push({ pathname: '/flag/[type]', params: { type: flag.type } })}
+                onDismiss={() => void dismiss(flag.id)}
+              />
+            </FadeIn>
+          ) : backup.nudge != null ? (
+            <FadeIn index={4}>
+              <BackupCard
+                nudge={backup.nudge}
+                onBackUp={() => router.push('/backup/export')}
+                onNotNow={() => void backup.snooze()}
+              />
+            </FadeIn>
+          ) : null}
+          <FadeIn index={5}>
+            <PredictionCard
+              prediction={overview.prediction}
+              onLogMissedStart={() => router.navigate('/calendar')}
+            />
+          </FadeIn>
+          {fertileToday && fertileCard !== null ? <FadeIn index={5}>{fertileCard}</FadeIn> : null}
+          {phase !== null || (!fertileToday && fertileCard !== null) ? (
+            <MoreAboutCycle>
+              {phase !== null ? <PhaseCard info={phase} /> : null}
+              {fertileToday ? null : fertileCard}
+            </MoreAboutCycle>
+          ) : null}
+        </>
+      )}
+      <FadeIn index={6}>
+        <NoteCard phrase={phraseForDay(today)} />
+      </FadeIn>
+    </TabScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
   blob: {
     top: -spacing.xxxl * 1.5,
     right: -spacing.xxxl * 1.5,
@@ -200,7 +195,6 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.xl,
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
     paddingBottom: spacing.xxxl,
   },
   header: {
