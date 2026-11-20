@@ -1,19 +1,18 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { CalendarDays, ChartColumn, House, Settings, type LucideIcon } from 'lucide-react-native';
-import { StyleSheet, type ColorValue } from 'react-native';
+import type { ColorValue } from 'react-native';
 
-import { TabButton } from '@/components/TabButton';
-import { typography, useReduceMotion, useThemeColors } from '@/theme';
+import { FloatingTabBar } from '@/components/FloatingTabBar';
+import { useReduceMotion, useThemeColors } from '@/theme';
 
-// DESIGN.md §4.6: line icons, stroke 1.5, size 22, textMuted (primary when active).
-const ICON_SIZE = 22;
+// DESIGN.md §4.6: line icons, stroke 1.5 (FloatingTabBar sets size and colour).
 const ICON_STROKE = 1.5;
 
 function tabIcon(Icon: LucideIcon) {
-  function TabIcon({ color }: { color: ColorValue }) {
+  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
     // Our tint colors are always hex strings; lucide only accepts string colors.
     const stroke = typeof color === 'string' ? color : undefined;
-    return <Icon size={ICON_SIZE} strokeWidth={ICON_STROKE} color={stroke} />;
+    return <Icon size={size} strokeWidth={ICON_STROKE} color={stroke} />;
   }
   return TabIcon;
 }
@@ -24,19 +23,10 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.bg },
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          borderTopWidth: StyleSheet.hairlineWidth,
-        },
-        tabBarLabelStyle: typography.label,
-        // No Android ripple on the tabs; a quiet opacity press instead.
-        tabBarButton: (props) => <TabButton {...props} />,
         // Soft cross-fade between tabs (respects the system's animation settings).
         animation: reduceMotion ? 'none' : 'fade',
       }}

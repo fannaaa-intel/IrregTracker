@@ -27,7 +27,7 @@ export function UpdateBanner() {
         {
           backgroundColor: colors.surface,
           borderColor: colors.border,
-          bottom: insets.bottom + spacing.xxxl + spacing.xl,
+          bottom: insets.bottom + spacing.xxxl + spacing.xxl, // clears the floating tab bar
         },
       ]}
     >
