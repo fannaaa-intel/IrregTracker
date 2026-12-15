@@ -11,6 +11,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
+import { FeelingField } from '@/features/feelings/components/FeelingField';
 import { MucusPicker } from '@/features/fertility/components/MucusPicker';
 import { OvulationTestPicker } from '@/features/fertility/components/OvulationTestPicker';
 import type { Mucus } from '@/features/fertility/mucus';
@@ -37,6 +38,9 @@ type Props = {
   onClose: () => void;
   symptoms?: readonly Symptom[];
   onToggleSymptom?: (symptom: Symptom) => void;
+  /** Her own words about how she feels ('' when none); undefined hides the box. */
+  feeling?: string;
+  onSaveFeeling?: (text: string) => void;
   protection?: Protection | null;
   onSetProtection?: (protection: Protection) => void;
   onClearProtection?: () => void;
@@ -69,6 +73,8 @@ export function DayEditor({
   onClose,
   symptoms = [],
   onToggleSymptom = noop,
+  feeling,
+  onSaveFeeling = noop,
   protection = null,
   onSetProtection = noop,
   onClearProtection = noop,
@@ -121,6 +127,7 @@ export function DayEditor({
         icon={Sparkles}
       >
         <SymptomPicker value={symptoms} onToggle={onToggleSymptom} />
+        {feeling !== undefined ? <FeelingField initial={feeling} onSave={onSaveFeeling} /> : null}
       </EditorSection>
 
       <EditorSection

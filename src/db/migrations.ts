@@ -80,6 +80,16 @@ export const migrations: readonly Migration[] = [
       );
     `,
   },
+  {
+    // Dec 15, 2026: "How you feel" in her own words, a short free-text line per day.
+    version: 6,
+    up: `
+      CREATE TABLE feeling (
+        date  TEXT PRIMARY KEY,
+        body  TEXT NOT NULL
+      );
+    `,
+  },
 ];
 
 function assertSequential(steps: readonly Migration[]): void {

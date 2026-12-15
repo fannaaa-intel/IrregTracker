@@ -6,15 +6,19 @@ export const NOTE_MAX_LENGTH = 500;
 /** Show the remaining characters once she gets close to the limit. */
 export const NOTE_COUNTER_FROM = 400;
 
-/** The text to store: trimmed and capped, or null when there's nothing left (deletes the note). */
-export function normalizeNote(text: string): string | null {
-  const trimmed = text.trim().slice(0, NOTE_MAX_LENGTH).trim();
+/** The text to store: trimmed and capped, or null when there's nothing left (deletes it). */
+export function normalizeNote(text: string, max: number = NOTE_MAX_LENGTH): string | null {
+  const trimmed = text.trim().slice(0, max).trim();
   return trimmed.length === 0 ? null : trimmed;
 }
 
 /** "120 characters left", or null while far from the limit. */
-export function remainingText(text: string): string | null {
-  if (text.length < NOTE_COUNTER_FROM) return null;
-  const left = Math.max(NOTE_MAX_LENGTH - text.length, 0);
+export function remainingText(
+  text: string,
+  max: number = NOTE_MAX_LENGTH,
+  from: number = NOTE_COUNTER_FROM,
+): string | null {
+  if (text.length < from) return null;
+  const left = Math.max(max - text.length, 0);
   return `${left} character${left === 1 ? '' : 's'} left`;
 }

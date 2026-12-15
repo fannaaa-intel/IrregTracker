@@ -1,6 +1,7 @@
 import { runMigrations } from '../migrations';
 import { hasNodeSqlite, openMemoryDb } from '../test-utils/memory-db';
 import type { Db } from '../types';
+import { feelingRepo } from './feeling-repo';
 import { intimacyRepo } from './intimacy-repo';
 import { noteRepo } from './note-repo';
 import { ovulationTestRepo } from './ovulation-test-repo';
@@ -92,6 +93,31 @@ describeSql('noteRepo', () => {
     ]);
     await noteRepo.delete(db, '2026-03-04');
     expect(await noteRepo.listAll(db)).toHaveLength(1);
+  });
+});
+
+describeSql('feelingRepo', () => {
+  let db: Db;
+
+  beforeEach(async () => {
+    db = openMemoryDb();
+    await runMigrations(db);
+  });
+
+  afterEach(async () => {
+    await db.closeAsync();
+  });
+
+  it('saves, replaces and removes the feeling of a day', async () => {
+    await feelingRepo.set(db, '2026-03-04', 'First made-up feeling.');
+    await feelingRepo.set(db, '2026-03-04', 'Changed made-up feeling.');
+    await feelingRepo.set(db, '2026-03-02', 'Earlier made-up feeling.');
+    expect(await feelingRepo.listAll(db)).toEqual([
+      { date: '2026-03-02', body: 'Earlier made-up feeling.' },
+      { date: '2026-03-04', body: 'Changed made-up feeling.' },
+    ]);
+    await feelingRepo.delete(db, '2026-03-04');
+    expect(await feelingRepo.listAll(db)).toHaveLength(1);
   });
 });
 

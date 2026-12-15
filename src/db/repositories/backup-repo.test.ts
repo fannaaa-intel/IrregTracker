@@ -4,6 +4,7 @@ import { hasNodeSqlite, openMemoryDb } from '../test-utils/memory-db';
 import type { Db } from '../types';
 import { backupRepo, type DbSnapshot } from './backup-repo';
 import { cycleTagRepo } from './cycle-tag-repo';
+import { feelingRepo } from './feeling-repo';
 import { intimacyRepo } from './intimacy-repo';
 import { noteRepo } from './note-repo';
 import { mucusRepo } from './mucus-repo';
@@ -40,13 +41,15 @@ describeSql('backupRepo', () => {
     await noteRepo.set(db, regular.starts[3], 'A made-up note.');
     await ovulationTestRepo.set(db, regular.starts[3], 'positive');
     await mucusRepo.set(db, regular.starts[3], 'egg-white');
+    await feelingRepo.set(db, regular.starts[2], 'A made-up feeling.');
     await db.runAsync("INSERT INTO setting (key, value) VALUES ('app_lock', 'true');");
   }
 
   it('reads every row and skips device-only settings', async () => {
     await seed();
     const snap = await backupRepo.readAll(db, ['app_lock']);
-    expect(snap.schemaVersion).toBe(5);
+    expect(snap.schemaVersion).toBe(6);
+    expect(snap.feelings).toEqual([{ date: regular.starts[2], body: 'A made-up feeling.' }]);
     expect(snap.mucus).toEqual([{ date: regular.starts[3], type: 'egg-white' }]);
     expect(snap.ovulationTests).toEqual([{ date: regular.starts[3], result: 'positive' }]);
     expect(snap.notes).toEqual([{ date: regular.starts[3], body: 'A made-up note.' }]);
@@ -75,7 +78,9 @@ describeSql('backupRepo', () => {
       notes: [],
       ovulationTests: [],
       mucus: [],
+      feelings: [],
     });
+    expect(await feelingRepo.listAll(db)).toEqual([]);
     expect(await periodDayRepo.listAll(db)).toEqual([]);
     expect(await mucusRepo.listAll(db)).toEqual([]);
     expect(await noteRepo.listAll(db)).toEqual([]);
@@ -96,6 +101,7 @@ describeSql('backupRepo', () => {
       notes: [],
       ovulationTests: [],
       mucus: [],
+      feelings: [],
     };
     await backupRepo.replaceAll(db, empty, ['app_lock']);
     const settings = (await backupRepo.readAll(db)).settings.map((s) => s.key);

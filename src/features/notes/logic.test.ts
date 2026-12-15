@@ -24,3 +24,11 @@ describe('remainingText', () => {
     expect(remainingText('a'.repeat(NOTE_MAX_LENGTH))).toBe('0 characters left');
   });
 });
+
+describe('custom limits', () => {
+  it('caps and counts against the limits it is given (boundary)', () => {
+    expect(normalizeNote('a'.repeat(11), 10)).toHaveLength(10);
+    expect(remainingText('a'.repeat(7), 10, 8)).toBeNull();
+    expect(remainingText('a'.repeat(8), 10, 8)).toBe('2 characters left');
+  });
+});

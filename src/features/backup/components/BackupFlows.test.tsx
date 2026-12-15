@@ -19,6 +19,7 @@ const data: BackupData = {
   notes: [],
   ovulationTests: [],
   mucus: [],
+  feelings: [],
 };
 
 describe('BackupExport', () => {

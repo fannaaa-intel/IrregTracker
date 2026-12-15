@@ -17,6 +17,48 @@ function renderEditor(flow: Flow | null) {
 }
 
 describe('DayEditor', () => {
+  it('offers an optional box for how she feels, and saves it when she leaves the box', async () => {
+    const onSaveFeeling = jest.fn();
+    await render(
+      <DayEditor
+        date="2026-12-03"
+        flow={null}
+        onSelect={jest.fn()}
+        onClear={jest.fn()}
+        onClose={jest.fn()}
+        feeling=""
+        onSaveFeeling={onSaveFeeling}
+      />,
+    );
+    const box = screen.getByLabelText('How you feel, in your own words');
+    await fireEvent.changeText(box, 'A made-up feeling.');
+    await fireEvent(box, 'blur');
+    expect(onSaveFeeling).toHaveBeenCalledWith('A made-up feeling.');
+  });
+
+  it('saves what she typed even when the editor closes before the save delay', async () => {
+    const onSaveFeeling = jest.fn();
+    const view = await render(
+      <DayEditor
+        date="2026-12-03"
+        flow={null}
+        onSelect={jest.fn()}
+        onClear={jest.fn()}
+        onClose={jest.fn()}
+        feeling=""
+        onSaveFeeling={onSaveFeeling}
+      />,
+    );
+    await fireEvent.changeText(screen.getByLabelText('How you feel, in your own words'), 'Calm.');
+    await view.unmount();
+    expect(onSaveFeeling).toHaveBeenCalledWith('Calm.');
+  });
+
+  it('hides the feeling box when no feeling is given', async () => {
+    await renderEditor(null).view;
+    expect(screen.queryByLabelText('How you feel, in your own words')).toBeNull();
+  });
+
   it('names the day and offers the four flows', async () => {
     await renderEditor(null).view;
     expect(screen.getByRole('header', { name: /December 3/ })).toBeTruthy();

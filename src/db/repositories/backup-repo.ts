@@ -12,6 +12,7 @@ export type DbSnapshot = {
   notes: { date: string; body: string }[];
   ovulationTests: { date: string; result: string }[];
   mucus: { date: string; type: string }[];
+  feelings: { date: string; body: string }[];
 };
 
 type DayRow = { date: string; flow: string; created_at: string; updated_at: string };
@@ -45,6 +46,9 @@ export const backupRepo = {
     const mucus = await db.getAllAsync<{ date: string; type: string }>(
       'SELECT date, type FROM cervical_mucus ORDER BY date;',
     );
+    const feelings = await db.getAllAsync<{ date: string; body: string }>(
+      'SELECT date, body FROM feeling ORDER BY date;',
+    );
     return {
       schemaVersion: version?.user_version ?? 0,
       periodDays: days.map((r) => ({
@@ -65,6 +69,7 @@ export const backupRepo = {
       notes,
       ovulationTests,
       mucus,
+      feelings,
     };
   },
 
@@ -81,6 +86,7 @@ export const backupRepo = {
       await txn.runAsync('DELETE FROM note;');
       await txn.runAsync('DELETE FROM ovulation_test;');
       await txn.runAsync('DELETE FROM cervical_mucus;');
+      await txn.runAsync('DELETE FROM feeling;');
       const placeholders = keepSettings.map(() => '?').join(', ');
       await txn.runAsync(
         keepSettings.length > 0
@@ -123,6 +129,9 @@ export const backupRepo = {
           m.date,
           m.type,
         ]);
+      }
+      for (const f of data.feelings) {
+        await txn.runAsync('INSERT INTO feeling (date, body) VALUES (?, ?);', [f.date, f.body]);
       }
       for (const s of data.settings) {
         if (keepSettings.includes(s.key)) continue;

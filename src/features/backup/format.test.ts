@@ -3,7 +3,7 @@ import { passphraseProblem, summarizeBackup, validateBackupData, type BackupData
 
 const STAMP = '2026-11-18T00:00:00.000Z';
 const sample: BackupData = {
-  schemaVersion: 5,
+  schemaVersion: 6,
   periodDays: regular.days.map((d) => ({ ...d, createdAt: STAMP, updatedAt: STAMP })),
   cycleTags: [{ cycleStart: regular.starts[1], reason: 'travel', note: null, exclude: true }],
   settings: [
@@ -18,6 +18,7 @@ const sample: BackupData = {
   notes: [{ date: regular.starts[3], body: 'A made-up note.' }],
   ovulationTests: [{ date: regular.starts[3], result: 'positive' }],
   mucus: [{ date: regular.starts[4], type: 'egg-white' }],
+  feelings: [{ date: regular.starts[4], body: 'A made-up feeling.' }],
 };
 
 describe('validateBackupData', () => {
@@ -29,6 +30,7 @@ describe('validateBackupData', () => {
     expect(data?.symptoms).toEqual(sample.symptoms);
     expect(data?.intimacy).toEqual(sample.intimacy);
     expect(data?.mucus).toEqual(sample.mucus);
+    expect(data?.feelings).toEqual(sample.feelings);
   });
 
   it('accepts a schema-1 backup, made before symptoms and sex logs existed', () => {
@@ -38,6 +40,7 @@ describe('validateBackupData', () => {
       notes: _n,
       ovulationTests: _t,
       mucus: _m,
+      feelings: _f,
       ...v1
     } = { ...sample, schemaVersion: 1 };
     const data = validateBackupData(JSON.parse(JSON.stringify(v1)));
@@ -48,6 +51,7 @@ describe('validateBackupData', () => {
       notes: [],
       ovulationTests: [],
       mucus: [],
+      feelings: [],
     });
   });
 
@@ -69,6 +73,12 @@ describe('validateBackupData', () => {
     ['an unknown test result', { ovulationTests: [{ date: regular.starts[3], result: 'maybe' }] }],
     ['an unknown discharge type', { mucus: [{ date: regular.starts[4], type: 'cloudy' }] }],
     ['a duplicate discharge day', { mucus: [sample.mucus[0], sample.mucus[0]] }],
+    ['an empty feeling', { feelings: [{ date: regular.starts[4], body: '' }] }],
+    [
+      'a feeling over the limit (201)',
+      { feelings: [{ date: regular.starts[4], body: 'a'.repeat(201) }] },
+    ],
+    ['a duplicate feeling day', { feelings: [sample.feelings[0], sample.feelings[0]] }],
   ])('rejects %s', (_, patch) => {
     expect(validateBackupData({ ...sample, ...patch })).toBeNull();
   });

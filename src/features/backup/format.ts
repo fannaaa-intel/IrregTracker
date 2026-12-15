@@ -2,6 +2,7 @@
 // The backup holds every row from the database, so import can fully replace it.
 import { isLocalDate, type LocalDate } from '../../lib/date';
 import { isProtection } from '../intimacy/logic';
+import { FEELING_MAX_LENGTH } from '../feelings/logic';
 import { isMucus } from '../fertility/mucus';
 import { isTestResult } from '../fertility/tests';
 import { NOTE_MAX_LENGTH } from '../notes/logic';
@@ -25,6 +26,7 @@ export type BackupIntimacy = { date: LocalDate; protection: string };
 export type BackupNote = { date: LocalDate; body: string };
 export type BackupOvulationTest = { date: LocalDate; result: string };
 export type BackupMucus = { date: LocalDate; type: string };
+export type BackupFeeling = { date: LocalDate; body: string };
 
 export type BackupData = {
   /** PRAGMA user_version of the database the backup came from. */
@@ -41,6 +43,8 @@ export type BackupData = {
   ovulationTests: BackupOvulationTest[];
   /** Added in schema 5; older backups have none. */
   mucus: BackupMucus[];
+  /** Added in schema 6; older backups have none. */
+  feelings: BackupFeeling[];
 };
 
 export type BackupSummary = {
@@ -105,16 +109,18 @@ function validIntimacy(v: unknown): v is BackupIntimacy {
   );
 }
 
-function validNote(v: unknown): v is BackupNote {
-  return (
+/** A dated line of free text, 1 to `max` characters (notes and feelings). */
+function validText(max: number) {
+  return (v: unknown): v is { date: LocalDate; body: string } =>
     isObject(v) &&
     isString(v.date) &&
     isLocalDate(v.date) &&
     isString(v.body) &&
     v.body.length > 0 &&
-    v.body.length <= NOTE_MAX_LENGTH
-  );
+    v.body.length <= max;
 }
+const validNote: (v: unknown) => v is BackupNote = validText(NOTE_MAX_LENGTH);
+const validFeeling: (v: unknown) => v is BackupFeeling = validText(FEELING_MAX_LENGTH);
 
 function validTest(v: unknown): v is BackupOvulationTest {
   return (
@@ -147,10 +153,11 @@ export function validateBackupData(value: unknown): BackupData | null {
   const notes = optionalList(value.notes, validNote);
   const ovulationTests = optionalList(value.ovulationTests, validTest);
   const mucus = optionalList(value.mucus, validMucus);
+  const feelings = optionalList(value.feelings, validFeeling);
   if (symptoms === null || intimacy === null || notes === null || ovulationTests === null) {
     return null;
   }
-  if (mucus === null) return null;
+  if (mucus === null || feelings === null) return null;
   if (typeof schemaVersion !== 'number' || !Number.isInteger(schemaVersion) || schemaVersion < 1) {
     return null;
   }
@@ -166,6 +173,7 @@ export function validateBackupData(value: unknown): BackupData | null {
   if (!unique(notes.map((n) => n.date))) return null;
   if (!unique(ovulationTests.map((t) => t.date))) return null;
   if (!unique(mucus.map((m) => m.date))) return null;
+  if (!unique(feelings.map((f) => f.date))) return null;
   return {
     schemaVersion,
     periodDays,
@@ -176,6 +184,7 @@ export function validateBackupData(value: unknown): BackupData | null {
     notes,
     ovulationTests,
     mucus,
+    feelings,
   };
 }
 
