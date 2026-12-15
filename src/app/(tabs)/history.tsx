@@ -10,6 +10,8 @@ import { CycleRow } from '@/features/cycles/components/CycleRow';
 import { StatsRow } from '@/features/cycles/components/StatsRow';
 import { useCycleOverview } from '@/features/cycles/hooks';
 import { countedCycles } from '@/features/cycles/logic';
+import { FeelingsCard } from '@/features/feelings/components/FeelingsCard';
+import { useFeelings } from '@/features/feelings/hooks';
 import { PatternsCard } from '@/features/insights/components/PatternsCard';
 import { symptomPatterns } from '@/features/insights/logic';
 import { useSymptomEntries } from '@/features/symptoms/hooks';
@@ -21,9 +23,13 @@ export default function HistoryScreen() {
   const router = useRouter();
   const overview = useCycleOverview(todayLocal());
   const symptoms = useSymptomEntries();
+  const feelings = useFeelings();
 
   const openCycle = (start: string) =>
     router.push({ pathname: '/cycle/[id]', params: { id: start } });
+  const openDay = (date: string) => router.push({ pathname: '/log/[date]', params: { date } });
+  const feelingsCard =
+    feelings !== undefined ? <FeelingsCard entries={feelings} onOpenDay={openDay} /> : null;
 
   let body = null;
   if (overview !== undefined) {
@@ -36,13 +42,16 @@ export default function HistoryScreen() {
 
     body =
       history.closed.length === 0 ? (
-        <Card>
-          <Text style={[typography.heading, { color: colors.text }]}>No cycles yet</Text>
-          <Text style={[typography.body, { color: colors.textMuted }]}>
-            Your history appears once two periods are logged. Add past periods from the calendar to
-            get started.
-          </Text>
-        </Card>
+        <>
+          <Card>
+            <Text style={[typography.heading, { color: colors.text }]}>No cycles yet</Text>
+            <Text style={[typography.body, { color: colors.textMuted }]}>
+              Your history appears once two periods are logged. Add past periods from the calendar
+              to get started.
+            </Text>
+          </Card>
+          {feelingsCard}
+        </>
       ) : (
         <>
           {summary !== null ? <StatsRow summary={summary} /> : null}
@@ -58,6 +67,7 @@ export default function HistoryScreen() {
           {symptoms !== undefined ? (
             <PatternsCard patterns={symptomPatterns(history, symptoms)} />
           ) : null}
+          {feelingsCard}
           <Card>
             <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
               Cycle lengths
