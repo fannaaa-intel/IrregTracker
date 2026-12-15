@@ -6,6 +6,7 @@ export const lightColors = {
   surface: '#FFFFFF',
   surfaceTint: '#FCE8EF',
   border: '#F3DCE4',
+  cardEdge: '#F9EBF0', // a barely-there card edge; the soft shadow does the lifting
   text: '#3B2A31',
   textMuted: '#7A6570',
   primary: '#C2416E',
@@ -24,6 +25,7 @@ export const darkColors: Record<keyof typeof lightColors, string> = {
   surface: '#261B20',
   surfaceTint: '#3A2530',
   border: '#3A2A31',
+  cardEdge: '#3A2A31', // shadows barely show on dark, so cards keep a visible edge
   text: '#F7E9EE',
   textMuted: '#B9A4AD',
   primary: '#F08DAE',
@@ -81,13 +83,17 @@ export const typography = {
   caption: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 16 },
 } as const;
 
+// `boxShadow`, not shadow* + Android `elevation`: elevation is drawn outside the view, so it
+// ignores a parent's opacity and stays behind as a ghost while a screen fades in or out. A box
+// shadow is part of the view and fades with it. Two soft layers: a tight contact edge plus a wide
+// glow, both in primary pink at low opacity (DESIGN.md §3).
 export const shadow = {
   soft: {
-    shadowColor: '#C2416E',
-    shadowOpacity: 0.06,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 16,
-    elevation: 2,
+    boxShadow: '0px 1px 2px rgba(194, 65, 110, 0.05), 0px 6px 20px rgba(194, 65, 110, 0.07)',
+  },
+  /** Slightly lifted, for things that float over content (the tab bar). */
+  float: {
+    boxShadow: '0px 2px 6px rgba(194, 65, 110, 0.06), 0px 12px 32px rgba(194, 65, 110, 0.10)',
   },
 } as const;
 
