@@ -1,4 +1,12 @@
-import { SHORT_SCREEN_HEIGHT, TALL_SCREEN_HEIGHT, topSpaceFor } from './layout';
+import {
+  CONTENT_MAX_WIDTH,
+  NARROW_SCREEN_WIDTH,
+  SHORT_SCREEN_HEIGHT,
+  TALL_SCREEN_HEIGHT,
+  gutterFor,
+  pageFrameFor,
+  topSpaceFor,
+} from './layout';
 import { spacing } from './tokens';
 
 describe('topSpaceFor', () => {
@@ -24,5 +32,26 @@ describe('topSpaceFor', () => {
       expect(topSpaceFor(h)).toBeGreaterThanOrEqual(last);
       last = topSpaceFor(h);
     }
+  });
+});
+
+describe('gutterFor', () => {
+  it('tightens the side margins only below the narrow boundary', () => {
+    expect(gutterFor(320)).toBe(spacing.lg);
+    expect(gutterFor(NARROW_SCREEN_WIDTH - 1)).toBe(spacing.lg);
+    expect(gutterFor(NARROW_SCREEN_WIDTH)).toBe(spacing.xl);
+    expect(gutterFor(430)).toBe(spacing.xl);
+  });
+});
+
+describe('pageFrameFor', () => {
+  it("centers the page at the max width with this phone's margins", () => {
+    expect(pageFrameFor(1024)).toEqual({
+      width: '100%',
+      maxWidth: CONTENT_MAX_WIDTH,
+      alignSelf: 'center',
+      paddingHorizontal: spacing.xl,
+    });
+    expect(pageFrameFor(320).paddingHorizontal).toBe(spacing.lg);
   });
 });

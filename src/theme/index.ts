@@ -8,4 +8,14 @@ export function useThemeColors(): Colors {
 }
 
 export { useReduceMotion } from './motion';
-export { SHORT_SCREEN_HEIGHT, TALL_SCREEN_HEIGHT, topSpaceFor, useTopSpace } from './layout';
+export {
+  CONTENT_MAX_WIDTH,
+  NARROW_SCREEN_WIDTH,
+  SHORT_SCREEN_HEIGHT,
+  TALL_SCREEN_HEIGHT,
+  gutterFor,
+  pageFrameFor,
+  topSpaceFor,
+  usePageFrame,
+  useTopSpace,
+} from './layout';

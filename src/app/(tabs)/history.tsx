@@ -111,7 +111,6 @@ export default function HistoryScreen() {
 const styles = StyleSheet.create({
   content: {
     gap: spacing.xl,
-    paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxl,
   },
 });

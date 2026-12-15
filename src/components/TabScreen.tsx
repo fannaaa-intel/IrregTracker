@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTopSpace, useThemeColors } from '@/theme';
+import { usePageFrame, useTopSpace, useThemeColors } from '@/theme';
 
 import { TopScrim } from './TopScrim';
 
@@ -24,13 +24,14 @@ export function TabScreen({ children, contentStyle, backdrop, overlay }: Props) 
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const topSpace = useTopSpace();
+  const frame = usePageFrame();
   const [scrollY] = useState(() => new Animated.Value(0));
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
       {backdrop}
       <Animated.ScrollView
-        contentContainerStyle={[contentStyle, { paddingTop: insets.top + topSpace }]}
+        contentContainerStyle={[contentStyle, frame, { paddingTop: insets.top + topSpace }]}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {

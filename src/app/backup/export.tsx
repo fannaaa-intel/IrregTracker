@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import { ScrollView, StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text } from 'react-native';
 
+import { StackScreen } from '@/components/StackScreen';
 import { IconButton } from '@/components/IconButton';
 import { BackupExport } from '@/features/backup/components/BackupExport';
 import { useBackup } from '@/features/backup/hooks';
@@ -15,23 +15,19 @@ export default function BackupExportScreen() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/settings'));
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.bg }]}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <IconButton icon={ChevronLeft} accessibilityLabel="Back" onPress={back} />
-        <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
-          Save a backup
-        </Text>
-        <BackupExport onExport={exportBackup} onDone={back} />
-      </ScrollView>
-    </SafeAreaView>
+    <StackScreen contentStyle={styles.content}>
+      <IconButton icon={ChevronLeft} accessibilityLabel="Back" onPress={back} />
+      <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
+        Save a backup
+      </Text>
+      <BackupExport onExport={exportBackup} onDone={back} />
+    </StackScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
   content: {
     gap: spacing.lg,
-    paddingHorizontal: spacing.xl,
     paddingTop: spacing.lg,
     paddingBottom: spacing.xxl,
   },

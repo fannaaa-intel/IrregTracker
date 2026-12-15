@@ -75,9 +75,9 @@ Sentence case everywhere. No ALL CAPS.
 ## 3. Spacing, radius, elevation
 
 - Spacing scale (4-pt): `xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32 · xxxl 48`
-- Screen padding: `xl` (24)
+- Screen padding: `xl` (24), `lg` (16) below 360 pt wide. Pages stop at 560 pt and center (`theme/layout.ts`).
 - Radius: `sm 8 · md 14 · lg 20 · pill 999`
-- Cards: `surface`, radius `lg`, 1px `border`, **no heavy shadows**. At most one soft shadow (`#C2416E` at 6% opacity, y 4, blur 16).
+- Cards and primary buttons: `surface`, radius `lg`, 1px `border`, **no heavy shadows**. Only the one soft shadow (`#C2416E` at 6% opacity, y 4, blur 16).
 
 ---
 

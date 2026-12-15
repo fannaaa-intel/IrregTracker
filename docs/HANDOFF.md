@@ -25,6 +25,20 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 8 (Dec 15, feelings + layout polish, merged to `main`, OTA on runtime 1.2.0)
+
+- "How you feel" has an optional own-words box (`features/feelings/`, `feeling` table,
+  **migration 6**, in backups as `feelings`, schema 6, max 200 characters). JS only, so it ships
+  with `eas update`; the migration runs on next open.
+- Note boxes also save when the editor closes (no lost words after a quick Done).
+- Pushed screens use `components/StackScreen` (native SafeAreaView top + bottom, keyboard
+  avoiding, page frame). The day editor's date / Saved / Close stay fixed on top.
+- Page frame (`theme/layout.ts`): 16 side margins below 360 pt wide, else 24; content and the
+  floating tab bar stop at 560 pt and center (tablets, unfolded phones). Calendar circles shrink
+  only when a column is under 44 pt.
+- Polish: cards and primary buttons get the one soft shadow; active tab icon sits on a tint pill;
+  icon buttons show a tint circle when pressed.
+
 ## Round 7 (Nov 19, backup reminder + birth control, branch `backup-and-medicine`, OTA on runtime 1.2.0)
 
 - JS only: no migration, no new dependency, no app.json change, so it ships with `eas update`.

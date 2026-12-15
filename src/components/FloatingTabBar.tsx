@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { radius, shadow, spacing, typography, useThemeColors } from '@/theme';
+import { CONTENT_MAX_WIDTH, radius, shadow, spacing, typography, useThemeColors } from '@/theme';
 
 // DESIGN.md §4.6: line icons, size 22, textMuted (primary when active).
 const ICON_SIZE = 22;
@@ -67,7 +67,14 @@ export function FloatingTabBar({
               testID={options.tabBarButtonTestID}
               style={({ pressed }) => [styles.item, { opacity: pressed ? 0.6 : 1 }]}
             >
-              {options.tabBarIcon?.({ focused, color, size: ICON_SIZE })}
+              <View
+                style={[
+                  styles.iconPill,
+                  { backgroundColor: focused ? colors.surfaceTint : 'transparent' },
+                ]}
+              >
+                {options.tabBarIcon?.({ focused, color, size: ICON_SIZE })}
+              </View>
               <Text
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.3}
@@ -94,6 +101,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   bar: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
     flexDirection: 'row',
     borderWidth: 1,
     borderRadius: radius.lg,
@@ -107,6 +117,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs / 2,
+  },
+  iconPill: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs / 2,
+    borderRadius: radius.pill,
   },
   activeLabel: {
     fontFamily: typography.label.fontFamily,

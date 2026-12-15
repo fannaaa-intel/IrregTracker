@@ -78,9 +78,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
     gap: 2,
   },
+  // Full size whenever the column allows; on very narrow phones it shrinks instead of overlapping.
   circle: {
-    width: DAY_CIRCLE,
-    height: DAY_CIRCLE,
+    width: '100%',
+    maxWidth: DAY_CIRCLE,
+    aspectRatio: 1,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

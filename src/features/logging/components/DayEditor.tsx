@@ -1,16 +1,7 @@
-import {
-  Droplet,
-  Droplets,
-  FlaskConical,
-  Heart,
-  NotebookPen,
-  Sparkles,
-  X,
-} from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { Droplet, Droplets, FlaskConical, Heart, NotebookPen, Sparkles } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { IconButton } from '@/components/IconButton';
 import { FeelingField } from '@/features/feelings/components/FeelingField';
 import { MucusPicker } from '@/features/fertility/components/MucusPicker';
 import { OvulationTestPicker } from '@/features/fertility/components/OvulationTestPicker';
@@ -21,13 +12,13 @@ import type { Protection } from '@/features/intimacy/logic';
 import { NoteField } from '@/features/notes/components/NoteField';
 import { SymptomPicker } from '@/features/symptoms/components/SymptomPicker';
 import type { Symptom } from '@/features/symptoms/logic';
-import { format, type LocalDate } from '@/lib/date';
-import { spacing, typography, useThemeColors, type Flow } from '@/theme';
+import type { LocalDate } from '@/lib/date';
+import { spacing, type Flow } from '@/theme';
 
 import { DayContextNote } from './DayContextNote';
+import { DayEditorHeader } from './DayEditorHeader';
 import { EditorSection } from './EditorSection';
 import { FlowPicker } from './FlowPicker';
-import { SavedNote } from './SavedNote';
 
 type Props = {
   date: LocalDate;
@@ -60,6 +51,8 @@ type Props = {
   mucus?: Mucus | null;
   onSetMucus?: (type: Mucus) => void;
   onClearMucus?: () => void;
+  /** False when the screen shows DayEditorHeader itself, fixed above the scrolling page. */
+  showHeader?: boolean;
 };
 
 const noop = () => undefined;
@@ -89,23 +82,13 @@ export function DayEditor({
   mucus,
   onSetMucus = noop,
   onClearMucus = noop,
+  showHeader = true,
 }: Props) {
-  const colors = useThemeColors();
-
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text
-          accessibilityRole="header"
-          style={[typography.title, styles.title, { color: colors.text }]}
-        >
-          {format(date, { month: 'long', withWeekday: true })}
-        </Text>
-        <View style={styles.headerEnd}>
-          <SavedNote version={savedVersion} />
-          <IconButton icon={X} accessibilityLabel="Close" onPress={onClose} />
-        </View>
-      </View>
+      {showHeader ? (
+        <DayEditorHeader date={date} onClose={onClose} savedVersion={savedVersion} />
+      ) : null}
       <DayContextNote lines={context} />
 
       <EditorSection
@@ -182,21 +165,6 @@ export function DayEditor({
 const styles = StyleSheet.create({
   container: {
     gap: spacing.xl,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  headerEnd: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  title: {
-    flex: 1,
-    paddingTop: spacing.sm,
   },
   clear: {
     alignItems: 'flex-start',

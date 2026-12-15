@@ -25,7 +25,13 @@ export function IconButton({ icon: Icon, accessibilityLabel, onPress, disabled =
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.button, { opacity: disabled ? 0.35 : pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          opacity: disabled ? 0.35 : 1,
+          backgroundColor: pressed && !disabled ? colors.surfaceTint : 'transparent',
+        },
+      ]}
     >
       <Icon size={ICON_SIZE} strokeWidth={ICON_STROKE} color={colors.textMuted} />
     </Pressable>

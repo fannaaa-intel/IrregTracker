@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { radius, spacing, touchTarget, typography, useThemeColors } from '@/theme';
+import { radius, shadow, spacing, touchTarget, typography, useThemeColors } from '@/theme';
 
 const BUTTON_HEIGHT = touchTarget + spacing.sm; // 52, per DESIGN.md §5
 
@@ -32,6 +32,7 @@ export function Button({
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.button,
+        primary && !disabled ? shadow.soft : null,
         primary ? { backgroundColor: colors.primary } : null,
         // A soft press: slightly dimmer and a touch smaller, no ripple (DESIGN.md §6).
         {
