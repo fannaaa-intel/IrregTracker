@@ -2,6 +2,7 @@ import { Sparkles } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/Card';
+import { CardHeader } from '@/components/CardHeader';
 import { spacing, typography, useThemeColors } from '@/theme';
 
 import { PATTERN_MIN_PERIODS, patternText, type SymptomPattern } from '../logic';
@@ -11,12 +12,7 @@ export function PatternsCard({ patterns }: { patterns: readonly SymptomPattern[]
   const colors = useThemeColors();
   return (
     <Card>
-      <View style={styles.head}>
-        <Sparkles size={spacing.lg} strokeWidth={1.75} color={colors.primary} />
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
-          Your patterns
-        </Text>
-      </View>
+      <CardHeader icon={Sparkles} title="Your patterns" hint="When symptoms tend to show up" />
       {patterns.length === 0 ? (
         <Text style={[typography.body, { color: colors.textMuted }]}>
           Log how you feel around your periods. Once a symptom shows up around {PATTERN_MIN_PERIODS}{' '}
@@ -39,11 +35,6 @@ export function PatternsCard({ patterns }: { patterns: readonly SymptomPattern[]
 }
 
 const styles = StyleSheet.create({
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
   list: {
     gap: spacing.sm,
   },

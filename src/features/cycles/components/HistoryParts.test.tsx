@@ -6,10 +6,12 @@ import { buildHistory, regular } from '../../__fixtures__/histories';
 import { predictNextPeriod } from '../../prediction/logic';
 import { PredictionCard } from '../../prediction/components/PredictionCard';
 import { deriveCycles } from '../logic';
-import { ringModel } from '../summary';
+import { ringModel, summarizeCycles } from '../summary';
 import { CycleBarChart } from './CycleBarChart';
+import { CYCLES_SHOWN, CycleList } from './CycleList';
 import { CycleDetail, type CycleDetailProps } from './CycleDetail';
 import { CycleRing } from './CycleRing';
+import { StatsRow } from './StatsRow';
 
 describe('Home parts', () => {
   const history = deriveCycles(regular.days);
@@ -111,5 +113,43 @@ describe('CycleDetail', () => {
     expect(screen.getByText('Is this right?')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: "Yes, it's right" }));
     expect(onConfirmShort).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CycleList', () => {
+  const history = deriveCycles(buildHistory([28, 31, 26, 29, 30, 27, 28, 32]).days);
+
+  it('shows the newest cycles first and the rest behind "Show all"', async () => {
+    const onOpen = jest.fn();
+    await render(
+      <CycleList
+        open={history.open}
+        day={4}
+        closed={history.closed}
+        tagByStart={new Map()}
+        onOpen={onOpen}
+      />,
+    );
+    const total = history.closed.length + 1;
+    expect(screen.getAllByLabelText(/^(Current cycle|\d+ days), Started/)).toHaveLength(
+      CYCLES_SHOWN,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: `Show all ${total} cycles` }));
+    expect(screen.getAllByLabelText(/^(Current cycle|\d+ days), Started/)).toHaveLength(total);
+
+    await fireEvent.press(screen.getByLabelText(/^Current cycle, Started .* · day 4 · /));
+    expect(onOpen).toHaveBeenCalledWith(history.open!.start);
+  });
+});
+
+describe('StatsRow', () => {
+  it('reads each tile as one phrase with its unit', async () => {
+    const history = deriveCycles(buildHistory([28, 31, 26]).days);
+    const summary = summarizeCycles(history.closed)!;
+    await render(<StatsRow summary={summary} />);
+    expect(screen.getByLabelText(`Typical cycle: ${summary.typical} days`)).toBeTruthy();
+    expect(
+      screen.getByLabelText(`Range: ${summary.shortest}–${summary.longest} days`),
+    ).toBeTruthy();
   });
 });

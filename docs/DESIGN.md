@@ -118,6 +118,8 @@ Avoid: cartoon characters, glitter, gradients across whole screens, busy flower 
 | `Chip` | height 36, radius `pill`, `surface` + `border`; selected = `surfaceTint` bg + `primaryDeep` text + check icon |
 | `Card` | see §3 |
 | `ScreenTitle` (Dec 15, 2026) | main tabs: `largeTitle` + small flower, optional one-line `textMuted` subtitle. Once it scrolls away, a compact centered title (semibold body) fades into the top bar (`TopScrim`, tied to the finger) |
+| `CardHeader` (Dec 15, 2026) | a card's title row: 32 pt round `surfaceTint` badge with a `primary` line icon, `heading` title, optional `caption` hint |
+| History (Dec 15, 2026) | overview tiles (3 small surface tiles, big `title` numbers + unit) → cycle lengths chart → doctor summary (one tappable card) → patterns → own words → cycles as one grouped card (48 pt round badge: length + "days", or "Day" + number ringed in `primary` for the current cycle; inset hairline dividers; tag pill; 6 rows, then "Show all") |
 | `FlagCard` | `noticeBg`, `notice` text, leaf/info icon, "Why am I seeing this?" quiet link, dismiss ✕ |
 | `ConfidenceChip` | Low / Medium / High with 1–3 filled dots (not color-only) |
 | `CalendarDay` | 44×44 circle; period = filled flow color; today = 1.5px `primary` ring + bold `primaryDeep` number; spotting = dot under number; pressed = soft `surfaceTint` circle, slightly smaller |

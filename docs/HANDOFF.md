@@ -38,6 +38,9 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
   round press highlight; today's number is bold `primaryDeep` (AA on the fertile band).
 - Screen titles: main tabs use `largeTitle` (32/38) with a one-line subtitle; a compact title
   fades into the top bar once the large one scrolls away (`TabScreen title`, `TopScrim`).
+- History: stat tiles, shared `CardHeader` (icon badge) on its cards, `DoctorSummaryLink`
+  (one tappable card), `CycleList` (grouped card, round length badges, first 6 then "Show all").
+  New order: tiles → chart → doctor → patterns → own words → cycles. Sections rise in (`FadeIn`).
 
 ## Round 8 (Dec 15, feelings + layout polish, merged to `main`, OTA on runtime 1.2.0)
 

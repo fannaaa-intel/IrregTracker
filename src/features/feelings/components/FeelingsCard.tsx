@@ -1,9 +1,10 @@
-import { Sparkles } from 'lucide-react-native';
+import { PenLine } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { CardHeader } from '@/components/CardHeader';
 import { format } from '@/lib/date';
 import { radius, spacing, touchTarget, typography, useThemeColors } from '@/theme';
 
@@ -24,12 +25,7 @@ export function FeelingsCard({ entries, onOpenDay }: Props) {
 
   return (
     <Card>
-      <View style={styles.head}>
-        <Sparkles size={spacing.lg} strokeWidth={1.75} color={colors.primary} />
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
-          How you&apos;ve felt
-        </Text>
-      </View>
+      <CardHeader icon={PenLine} title="How you've felt" hint="Tap a day to read or change it" />
       <View style={styles.list}>
         {shown.map((entry) => {
           const day = format(entry.date, { withYear: true });
@@ -68,11 +64,6 @@ export function FeelingsCard({ entries, onOpenDay }: Props) {
 }
 
 const styles = StyleSheet.create({
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
   list: {
     gap: spacing.sm,
   },
