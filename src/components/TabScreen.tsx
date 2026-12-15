@@ -14,13 +14,15 @@ type Props = {
   backdrop?: ReactNode;
   /** Fixed things drawn over the content, e.g. bottom bars. */
   overlay?: ReactNode;
+  /** The screen's title, shown small in the top bar once the large title scrolls away. */
+  title?: string;
 };
 
 /**
  * A tab screen's scrolling page. Content starts below the status bar with room to breathe (more
  * on taller phones), and scrolls up under a soft fade instead of being cut off at the status bar.
  */
-export function TabScreen({ children, contentStyle, backdrop, overlay }: Props) {
+export function TabScreen({ children, contentStyle, backdrop, overlay, title }: Props) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const topSpace = useTopSpace();
@@ -40,7 +42,7 @@ export function TabScreen({ children, contentStyle, backdrop, overlay }: Props) 
       >
         {children}
       </Animated.ScrollView>
-      <TopScrim inset={insets.top} scrollY={scrollY} />
+      <TopScrim inset={insets.top} scrollY={scrollY} title={title} titleFrom={topSpace} />
       {overlay}
     </View>
   );

@@ -76,6 +76,8 @@ export const fontFamily = {
 
 export const typography = {
   display: { fontFamily: fontFamily.bold, fontSize: 44, lineHeight: 48 },
+  // Main tab titles: big and slightly tight, the modern "large title" look.
+  largeTitle: { fontFamily: fontFamily.bold, fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
   title: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 30 },
   heading: { fontFamily: fontFamily.bold, fontSize: 18, lineHeight: 24 },
   body: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 22 },

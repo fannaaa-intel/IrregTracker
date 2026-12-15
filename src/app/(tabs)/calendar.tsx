@@ -72,9 +72,9 @@ export default function CalendarScreen() {
   );
 
   return (
-    <TabScreen contentStyle={styles.content} overlay={bars}>
+    <TabScreen title="Calendar" contentStyle={styles.content} overlay={bars}>
       <View style={styles.header}>
-        <ScreenTitle>Calendar</ScreenTitle>
+        <ScreenTitle subtitle="Your days, month by month">Calendar</ScreenTitle>
         {backfill ? null : (
           <Button variant="quiet" label="Log several days" onPress={calendar.startBackfill} />
         )}

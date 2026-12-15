@@ -88,6 +88,13 @@ describe('ScreenTitle', () => {
     await render(<ScreenTitle>Calendar</ScreenTitle>);
     expect(screen.getByRole('header', { name: 'Calendar' })).toBeTruthy();
   });
+
+  it('shows its subtitle only when given one', async () => {
+    const view = await render(<ScreenTitle>History</ScreenTitle>);
+    expect(screen.queryByText('Your past cycles')).toBeNull();
+    await view.rerender(<ScreenTitle subtitle="Your past cycles">History</ScreenTitle>);
+    expect(screen.getByText('Your past cycles')).toBeTruthy();
+  });
 });
 
 describe('SavedNote', () => {

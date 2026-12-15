@@ -62,7 +62,8 @@ Font: **Nunito** (rounded, friendly, very readable). Numbers use `fontVariant: [
 | Token | Size / line | Weight | Use |
 |---|---|---|---|
 | `display` | 44 / 48 | 700 | "Day 18" in the cycle ring |
-| `title` | 24 / 30 | 700 | Screen titles |
+| `largeTitle` | 32 / 38, −0.4 tracking | 700 | Main tab titles and the Home greeting (Dec 15, 2026) |
+| `title` | 24 / 30 | 700 | Pushed screen titles |
 | `heading` | 18 / 24 | 700 | Card titles |
 | `body` | 16 / 22 | 400 | Default text |
 | `label` | 14 / 18 | 600 | Chips, buttons |
@@ -116,6 +117,7 @@ Avoid: cartoon characters, glitter, gradients across whole screens, busy flower 
 | `Button` (quiet) | transparent, `primary` text, same size |
 | `Chip` | height 36, radius `pill`, `surface` + `border`; selected = `surfaceTint` bg + `primaryDeep` text + check icon |
 | `Card` | see §3 |
+| `ScreenTitle` (Dec 15, 2026) | main tabs: `largeTitle` + small flower, optional one-line `textMuted` subtitle. Once it scrolls away, a compact centered title (semibold body) fades into the top bar (`TopScrim`, tied to the finger) |
 | `FlagCard` | `noticeBg`, `notice` text, leaf/info icon, "Why am I seeing this?" quiet link, dismiss ✕ |
 | `ConfidenceChip` | Low / Medium / High with 1–3 filled dots (not color-only) |
 | `CalendarDay` | 44×44 circle; period = filled flow color; today = 1.5px `primary` ring + bold `primaryDeep` number; spotting = dot under number; pressed = soft `surfaceTint` circle, slightly smaller |

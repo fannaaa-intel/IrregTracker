@@ -36,6 +36,8 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Calendar: month on a raised sheet; header = month left, "Today" pill (only when away) and
   round tinted arrows right (`CalendarHeader`, `IconButton variant="tinted"`). Days show a soft
   round press highlight; today's number is bold `primaryDeep` (AA on the fertile band).
+- Screen titles: main tabs use `largeTitle` (32/38) with a one-line subtitle; a compact title
+  fades into the top bar once the large one scrolls away (`TabScreen title`, `TopScrim`).
 
 ## Round 8 (Dec 15, feelings + layout polish, merged to `main`, OTA on runtime 1.2.0)
 

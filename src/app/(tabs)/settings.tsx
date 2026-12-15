@@ -17,8 +17,8 @@ export default function SettingsScreen() {
   const router = useRouter();
 
   return (
-    <TabScreen contentStyle={styles.content}>
-      <ScreenTitle>Settings</ScreenTitle>
+    <TabScreen title="Settings" contentStyle={styles.content}>
+      <ScreenTitle subtitle="Reminders, privacy and your data">Settings</ScreenTitle>
 
       <AppearanceSection />
       <CycleSettingsCards />

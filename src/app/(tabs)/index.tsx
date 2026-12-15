@@ -86,6 +86,7 @@ export default function HomeScreen() {
 
   return (
     <TabScreen
+      title={greetingFor(localHour())}
       contentStyle={styles.content}
       backdrop={<DriftBlob size={260} style={styles.blob} />}
     >
@@ -94,7 +95,10 @@ export default function HomeScreen() {
           {format(today, { month: 'long', withWeekday: true })}
         </Text>
         <View style={styles.titleRow}>
-          <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
+          <Text
+            accessibilityRole="header"
+            style={[typography.largeTitle, styles.greeting, { color: colors.text }]}
+          >
             {greetingFor(localHour())}
           </Text>
           <Flower size={spacing.xl} color={colors.blush} centerColor={colors.petal} />
@@ -203,6 +207,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+  },
+  greeting: {
+    flexShrink: 1,
   },
   ringBlock: {
     gap: spacing.lg,

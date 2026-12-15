@@ -111,8 +111,8 @@ export default function HistoryScreen() {
   }
 
   return (
-    <TabScreen contentStyle={styles.content}>
-      <ScreenTitle>History</ScreenTitle>
+    <TabScreen title="History" contentStyle={styles.content}>
+      <ScreenTitle subtitle="Your past cycles and patterns">History</ScreenTitle>
       {body}
     </TabScreen>
   );
