@@ -9,7 +9,7 @@ import { spacing, typography, useThemeColors } from '@/theme';
 
 import { SUMMARY_RECENT_DAYS, type DoctorSummary } from '../doctor';
 
-/** Summary for a doctor, part 2: what the app noticed, symptoms and her notes. */
+/** Summary for a doctor, part 2: what the app noticed, symptoms, her own words and notes. */
 export function DoctorNotes({ summary }: { summary: DoctorSummary }) {
   const colors = useThemeColors();
   const heading = [typography.heading, { color: colors.text }];
@@ -53,6 +53,20 @@ export function DoctorNotes({ summary }: { summary: DoctorSummary }) {
           </Text>
         ))}
       </Card>
+
+      {summary.feelings.length > 0 ? (
+        <Card>
+          <Text accessibilityRole="header" style={heading}>
+            How you felt, in your words (last {SUMMARY_RECENT_DAYS} days)
+          </Text>
+          {summary.feelings.map((feeling) => (
+            <View key={feeling.date} style={styles.item}>
+              <Text style={label}>{format(feeling.date, { withYear: true })}</Text>
+              <Text style={body}>{feeling.body}</Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
 
       {summary.notes.length > 0 ? (
         <Card>

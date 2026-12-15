@@ -81,6 +81,7 @@ describe('Doctor summary', () => {
     firstLogged: fixture.days[0].date,
     symptoms: [{ date: today, type: 'cramps' }],
     notes: [{ date: today, body: 'Made-up note for the doctor.' }],
+    feelings: [{ date: today, body: 'Made-up feeling for the doctor.' }],
     today,
   });
 
@@ -91,9 +92,11 @@ describe('Doctor summary', () => {
     expect(screen.getAllByText(/^Started /)).toHaveLength(3);
   });
 
-  it('shows recent symptoms and notes, and never sex logs', async () => {
+  it('shows recent symptoms, her own words and notes, and never sex logs', async () => {
     await render(<DoctorNotes summary={summary} />);
     expect(screen.getByText(/cramps \(1\)/)).toBeTruthy();
+    expect(screen.getByRole('header', { name: /How you felt, in your words/ })).toBeTruthy();
+    expect(screen.getByText('Made-up feeling for the doctor.')).toBeTruthy();
     expect(screen.getByText('Made-up note for the doctor.')).toBeTruthy();
     expect(screen.queryByText(/sex/i)).toBeNull();
   });

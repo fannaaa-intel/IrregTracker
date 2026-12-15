@@ -10,6 +10,7 @@ function summaryOf(fixture: ReturnType<typeof buildHistory>, today: string, extr
     firstLogged: fixture.days[0].date,
     symptoms: [],
     notes: [],
+    feelings: [],
     today,
     ...extra,
   });
@@ -35,6 +36,22 @@ describe('buildDoctorSummary', () => {
     const longLast = buildHistory([28, 29, 28, 40]);
     const s = summaryOf(longLast, longLast.lastStart);
     expect(s.flags.map((f) => f.type)).toContain('long-cycle');
+  });
+
+  it('keeps her own words from the last 90 days only, newest first (boundary)', () => {
+    const first = addDays(today, -(SUMMARY_RECENT_DAYS - 1));
+    const tooOld = addDays(first, -1);
+    const s = summaryOf(fixture, today, {
+      feelings: [
+        { date: tooOld, body: 'Old made-up feeling.' },
+        { date: first, body: 'First made-up feeling.' },
+        { date: today, body: 'Newest made-up feeling.' },
+      ],
+    });
+    expect(s.feelings.map((f) => f.body)).toEqual([
+      'Newest made-up feeling.',
+      'First made-up feeling.',
+    ]);
   });
 
   it('keeps symptoms and notes from the last 90 days only (boundary)', () => {

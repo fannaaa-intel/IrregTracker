@@ -1,13 +1,18 @@
 import { useDb } from '../../db/DatabaseProvider';
 import { notifyDbChange, useLiveQuery } from '../../db/live-query';
-import { feelingRepo } from '../../db/repositories/feeling-repo';
+import { feelingRepo, type FeelingEntry } from '../../db/repositories/feeling-repo';
 import type { LocalDate } from '../../lib/date';
 import { normalizeFeeling } from './logic';
+
+/** Every feeling she wrote, kept up to date after each write. */
+export function useFeelings(): FeelingEntry[] | undefined {
+  return useLiveQuery((db) => feelingRepo.listAll(db));
+}
 
 /** The feeling written on `date` ('' when none, undefined while loading) and a save. */
 export function useDayFeeling(date: LocalDate) {
   const db = useDb();
-  const entries = useLiveQuery((d) => feelingRepo.listAll(d));
+  const entries = useFeelings();
   const feeling =
     entries === undefined ? undefined : (entries.find((e) => e.date === date)?.body ?? '');
 

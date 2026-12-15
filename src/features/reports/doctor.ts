@@ -8,7 +8,7 @@ import { detectFlags, type HealthFlag } from '../flags/logic';
 import { symptomPatterns, type SymptomPattern } from '../insights/logic';
 import { SYMPTOMS, type Symptom } from '../symptoms/logic';
 
-/** Recent symptoms and notes cover this many days. */
+/** Recent symptoms, feelings and notes cover this many days. */
 export const SUMMARY_RECENT_DAYS = 90;
 /** The cycle list shows at most this many recent cycles. */
 export const SUMMARY_MAX_CYCLES = 12;
@@ -33,6 +33,8 @@ export type DoctorSummary = {
   /** Symptom days in the last SUMMARY_RECENT_DAYS, most frequent first. */
   recentSymptoms: { symptom: Symptom; days: number }[];
   patterns: SymptomPattern[];
+  /** Her own words about how she felt, last SUMMARY_RECENT_DAYS, newest first. */
+  feelings: { date: LocalDate; body: string }[];
   /** Notes in the last SUMMARY_RECENT_DAYS, newest first. */
   notes: { date: LocalDate; body: string }[];
 };
@@ -42,6 +44,7 @@ type Inputs = {
   firstLogged: LocalDate | null;
   symptoms: readonly { date: LocalDate; type: Symptom }[];
   notes: readonly { date: LocalDate; body: string }[];
+  feelings: readonly { date: LocalDate; body: string }[];
   today: LocalDate;
 };
 
@@ -50,12 +53,15 @@ export function buildDoctorSummary({
   firstLogged,
   symptoms,
   notes,
+  feelings,
   today,
 }: Inputs): DoctorSummary {
   const { history, tags } = overview;
   const since = addDays(today, -(SUMMARY_RECENT_DAYS - 1));
   const recent = <T extends { date: LocalDate }>(rows: readonly T[]) =>
     rows.filter((r) => r.date >= since && r.date <= today);
+  const newestFirst = <T extends { date: LocalDate }>(rows: readonly T[]) =>
+    [...recent(rows)].sort((a, b) => (a.date < b.date ? 1 : -1));
 
   const counted = new Set(countedCycles(history.closed, tags).map((c) => c.start));
   const tagByStart = new Map(tags.map((t) => [t.cycleStart, t.reason]));
@@ -83,6 +89,7 @@ export function buildDoctorSummary({
       .map((symptom) => ({ symptom, days: counts.get(symptom) ?? 0 }))
       .sort((a, b) => b.days - a.days),
     patterns: symptomPatterns(history, symptoms),
-    notes: [...recent(notes)].sort((a, b) => (a.date < b.date ? 1 : -1)),
+    feelings: newestFirst(feelings),
+    notes: newestFirst(notes),
   };
 }
