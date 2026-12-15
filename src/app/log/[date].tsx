@@ -1,8 +1,10 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useCycleOverview, useFertileDaysOn } from '@/features/cycles/hooks';
+import { useDayFeeling } from '@/features/feelings/hooks';
 import { useDayMucus, useDayOvulationTest } from '@/features/fertility/hooks';
 import { useDayIntimacy } from '@/features/intimacy/hooks';
 import { saferSexNotes } from '@/features/intimacy/logic';
@@ -32,6 +34,7 @@ function DayEditorForDate({ date }: { date: string }) {
   const symptoms = useDaySymptoms(date);
   const intimacy = useDayIntimacy(date);
   const dayNote = useDayNote(date);
+  const dayFeeling = useDayFeeling(date);
   const test = useDayOvulationTest(date);
   const mucus = useDayMucus(date);
   const overview = useCycleOverview(todayLocal());
@@ -55,50 +58,64 @@ function DayEditorForDate({ date }: { date: string }) {
     fertile: estimate,
   });
 
+  // The native SafeAreaView measures where this screen really sits: on Android (edge to edge) it
+  // keeps the header below the status bar; inside an iOS sheet it adds nothing extra.
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.bg }}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      {flow === undefined ||
-      symptoms.symptoms === undefined ||
-      protection === undefined ||
-      dayNote.note === undefined ||
-      test.result === undefined ||
-      mucus.type === undefined ? null : (
-        <DayEditor
-          date={date}
-          flow={flow}
-          onSelect={(next) => save(setFlow(date, next))}
-          onClear={() => save(clearDay(date))}
-          onClose={close}
-          symptoms={symptoms.symptoms}
-          onToggleSymptom={(symptom) => save(symptoms.toggle(symptom))}
-          protection={protection}
-          onSetProtection={(next) => save(intimacy.set(next))}
-          onClearProtection={() => save(intimacy.clear())}
-          saferSexNotes={protection === null ? [] : saferSexNotes(date, protection, fertile)}
-          savedVersion={savedVersion}
-          note={dayNote.note}
-          onSaveNote={(text) => save(dayNote.save(text))}
-          context={context}
-          ovulationTest={test.result}
-          onSetTest={(result) => save(test.set(result))}
-          onClearTest={() => save(test.clear())}
-          mucus={mucus.type}
-          onSetMucus={(type) => save(mucus.set(type))}
-          onClearMucus={() => save(mucus.clear())}
-        />
-      )}
-    </ScrollView>
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.bg }]}>
+      {/* Edge to edge, the window no longer shrinks for the keyboard: pad so the text boxes stay visible. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          {flow === undefined ||
+          symptoms.symptoms === undefined ||
+          dayFeeling.feeling === undefined ||
+          protection === undefined ||
+          dayNote.note === undefined ||
+          test.result === undefined ||
+          mucus.type === undefined ? null : (
+            <DayEditor
+              date={date}
+              flow={flow}
+              onSelect={(next) => save(setFlow(date, next))}
+              onClear={() => save(clearDay(date))}
+              onClose={close}
+              symptoms={symptoms.symptoms}
+              onToggleSymptom={(symptom) => save(symptoms.toggle(symptom))}
+              feeling={dayFeeling.feeling}
+              onSaveFeeling={(text) => save(dayFeeling.save(text))}
+              protection={protection}
+              onSetProtection={(next) => save(intimacy.set(next))}
+              onClearProtection={() => save(intimacy.clear())}
+              saferSexNotes={protection === null ? [] : saferSexNotes(date, protection, fertile)}
+              savedVersion={savedVersion}
+              note={dayNote.note}
+              onSaveNote={(text) => save(dayNote.save(text))}
+              context={context}
+              ovulationTest={test.result}
+              onSetTest={(result) => save(test.set(result))}
+              onClearTest={() => save(test.clear())}
+              mucus={mucus.type}
+              onSetMucus={(type) => save(mucus.set(type))}
+              onClearMucus={() => save(mucus.clear())}
+            />
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
   content: {
     padding: spacing.xl,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.xxxl,
   },
 });
