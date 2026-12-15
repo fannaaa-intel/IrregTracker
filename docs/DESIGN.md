@@ -77,7 +77,9 @@ Sentence case everywhere. No ALL CAPS.
 - Spacing scale (4-pt): `xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32 · xxxl 48`
 - Screen padding: `xl` (24), `lg` (16) below 360 pt wide. Pages stop at 560 pt and center (`theme/layout.ts`).
 - Radius: `sm 8 · md 14 · lg 20 · pill 999`
-- Cards and primary buttons: `surface`, radius `lg`, 1px `border`, **no heavy shadows**. Only the one soft shadow (`#C2416E` at 6% opacity, y 4, blur 16).
+- Cards and primary buttons: `surface`, radius `lg`, 1px `cardEdge` (barely there in light mode, where the shadow lifts the card; same as `border` in dark mode), **no heavy shadows**. Only the soft shadow (`shadow.soft`: two `#C2416E` layers, 5% y 1 blur 2 + 7% y 6 blur 20). The floating tab bar uses the slightly lifted `shadow.float`.
+- Shadows are `boxShadow`, never Android `elevation`: elevation ignores a fading parent's opacity and leaves a ghost shadow behind during screen transitions (Dec 15, 2026).
+- **Tab bar** (Dec 15, 2026): a floating capsule (radius `pill`). The active tab has a 36 pt round `surfaceTint` highlight behind its icon that glides between tabs (250 ms, instant with Reduce Motion), plus `primary` icon and a semibold label. No underline.
 
 ---
 
@@ -116,7 +118,9 @@ Avoid: cartoon characters, glitter, gradients across whole screens, busy flower 
 | `Card` | see §3 |
 | `FlagCard` | `noticeBg`, `notice` text, leaf/info icon, "Why am I seeing this?" quiet link, dismiss ✕ |
 | `ConfidenceChip` | Low / Medium / High with 1–3 filled dots (not color-only) |
-| `CalendarDay` | 44×44 circle; period = filled flow color; today = 1.5px `primary` ring; spotting = dot under number |
+| `CalendarDay` | 44×44 circle; period = filled flow color; today = 1.5px `primary` ring + bold `primaryDeep` number; spotting = dot under number; pressed = soft `surfaceTint` circle, slightly smaller |
+| Calendar month (Dec 15, 2026) | sits on a raised `Card` sheet; header = month name left, a "Today" pill (only when another month is open) and round tinted arrow buttons right; the month slides inside the sheet |
+| `IconButton` | 44 pt circle; `plain` (tint only when pressed) or `tinted` (`surfaceTint` bg, `primaryDeep` icon) |
 | `CycleRing` | see Elements §1 |
 | `BarChart` (history) | rounded-top bars in `petal`; excluded cycles = `border` color with a tag icon; median = dashed `primary` line |
 

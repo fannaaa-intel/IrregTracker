@@ -1,12 +1,11 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { IconButton } from '@/components/IconButton';
 import { formatMonth } from '@/lib/date';
-import { radius, spacing, typography, useThemeColors } from '@/theme';
+import { fontFamily, radius, spacing, typography, useThemeColors } from '@/theme';
 
 import { fertileSegments, weekdayInitials, windowSegments, type MonthGrid } from '../logic';
 import { CalendarDay, DAY_CIRCLE, DAY_TOP_PADDING } from './CalendarDay';
+import { CalendarHeader } from './CalendarHeader';
 
 type Props = {
   grid: MonthGrid;
@@ -14,25 +13,29 @@ type Props = {
   onPrevMonth: () => void;
   onNextMonth: () => void;
   canGoNext: boolean;
+  /** Given while another month is open: shows a "Today" pill in the header. */
+  onToday?: () => void;
 };
 
-export function CalendarMonth({ grid, onDayPress, onPrevMonth, onNextMonth, canGoNext }: Props) {
+export function CalendarMonth({
+  grid,
+  onDayPress,
+  onPrevMonth,
+  onNextMonth,
+  canGoNext,
+  onToday,
+}: Props) {
   const colors = useThemeColors();
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <IconButton icon={ChevronLeft} accessibilityLabel="Previous month" onPress={onPrevMonth} />
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
-          {formatMonth(grid.month)}
-        </Text>
-        <IconButton
-          icon={ChevronRight}
-          accessibilityLabel="Next month"
-          onPress={onNextMonth}
-          disabled={!canGoNext}
-        />
-      </View>
+      <CalendarHeader
+        title={formatMonth(grid.month)}
+        onPrev={onPrevMonth}
+        onNext={onNextMonth}
+        canGoNext={canGoNext}
+        onToday={onToday}
+      />
 
       <View
         style={styles.week}
@@ -96,17 +99,13 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.xs,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
   week: {
     flexDirection: 'row',
   },
   weekday: {
     flex: 1,
     textAlign: 'center',
+    fontFamily: fontFamily.semibold,
   },
   empty: {
     flex: 1,

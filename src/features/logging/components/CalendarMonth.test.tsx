@@ -7,7 +7,7 @@ import { CalendarMonth } from './CalendarMonth';
 
 const MARCH_2026 = { year: 2026, month: 3 };
 
-function renderMarch({ canGoNext = true } = {}) {
+function renderMarch({ canGoNext = true, away = false } = {}) {
   const flows = new Map<string, Flow>([
     ['2026-03-03', 'medium'],
     ['2026-03-04', 'spotting'],
@@ -18,9 +18,13 @@ function renderMarch({ canGoNext = true } = {}) {
     today: '2026-03-18',
   });
   const handlers = { onDayPress: jest.fn(), onPrevMonth: jest.fn(), onNextMonth: jest.fn() };
+  const onToday = away ? jest.fn() : undefined;
   return {
     handlers,
-    view: render(<CalendarMonth grid={grid} canGoNext={canGoNext} {...handlers} />),
+    onToday,
+    view: render(
+      <CalendarMonth grid={grid} canGoNext={canGoNext} onToday={onToday} {...handlers} />,
+    ),
   };
 }
 
@@ -61,5 +65,15 @@ describe('CalendarMonth', () => {
     await fireEvent.press(screen.getByLabelText('Next month'));
     expect(handlers.onPrevMonth).toHaveBeenCalledTimes(1);
     expect(handlers.onNextMonth).not.toHaveBeenCalled();
+  });
+
+  it('offers a way back to today only while another month is open', async () => {
+    await renderMarch().view;
+    expect(screen.queryByRole('button', { name: 'Back to today' })).toBeNull();
+
+    const away = renderMarch({ away: true });
+    await away.view;
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to today' }));
+    expect(away.onToday).toHaveBeenCalledTimes(1);
   });
 });

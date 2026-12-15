@@ -8,7 +8,10 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** DESIGN.md §3: surface, radius lg, 1px border and the one soft shadow, for gentle depth. */
+/**
+ * DESIGN.md §3: surface, radius lg and the soft shadow, for gentle depth. The edge is barely there
+ * in light mode (the shadow lifts the card) and stays visible in dark mode, where shadows don't show.
+ */
 export function Card({ children, style }: Props) {
   const colors = useThemeColors();
   return (
@@ -16,7 +19,7 @@ export function Card({ children, style }: Props) {
       style={[
         styles.card,
         shadow.soft,
-        { backgroundColor: colors.surface, borderColor: colors.border },
+        { backgroundColor: colors.surface, borderColor: colors.cardEdge },
         style,
       ]}
     >

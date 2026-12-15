@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { UndoBar } from '@/components/UndoBar';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { TabScreen } from '@/components/TabScreen';
@@ -89,25 +90,26 @@ export default function CalendarScreen() {
           showFertile={calendar.showFertile}
         />
       )}
-      {calendar.isCurrentMonth ? null : (
-        <View style={styles.today}>
-          <Button variant="quiet" label="Back to today" onPress={calendar.goToday} />
+      {/* The month sits on its own raised sheet; only the month inside slides when it changes. */}
+      <Card style={styles.sheet}>
+        <View style={styles.clip}>
+          <MonthSwiper
+            monthKey={calendar.monthKey}
+            onPrev={calendar.goPrev}
+            onNext={calendar.goNext}
+            canGoNext={calendar.canGoNext}
+          >
+            <CalendarMonth
+              grid={calendar.grid}
+              onDayPress={onDayPress}
+              onPrevMonth={calendar.goPrev}
+              onNextMonth={calendar.goNext}
+              canGoNext={calendar.canGoNext}
+              onToday={calendar.isCurrentMonth ? undefined : calendar.goToday}
+            />
+          </MonthSwiper>
         </View>
-      )}
-      <MonthSwiper
-        monthKey={calendar.monthKey}
-        onPrev={calendar.goPrev}
-        onNext={calendar.goNext}
-        canGoNext={calendar.canGoNext}
-      >
-        <CalendarMonth
-          grid={calendar.grid}
-          onDayPress={onDayPress}
-          onPrevMonth={calendar.goPrev}
-          onNextMonth={calendar.goNext}
-          canGoNext={calendar.canGoNext}
-        />
-      </MonthSwiper>
+      </Card>
       {backfill ? null : (
         <Text style={[typography.caption, styles.hint, { color: colors.textMuted }]}>
           Swipe to change month. Tap any past day to log your period, how you feel, sex or a note.
@@ -134,8 +136,12 @@ const styles = StyleSheet.create({
   hint: {
     textAlign: 'center',
   },
-  today: {
-    alignItems: 'center',
-    marginVertical: -spacing.md,
+  // Slim side padding so day circles keep their full 44 pt on most phones.
+  sheet: {
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.md,
+  },
+  clip: {
+    overflow: 'hidden',
   },
 });

@@ -25,6 +25,18 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 9 (Dec 15, modern UI pass, branch `modern-ui`, OTA on runtime 1.2.0)
+
+- JS only: no migration, no new dependency, no app.json change.
+- Fixed ghost shadows during screen and tab transitions: `shadow.soft` (and new `shadow.float`)
+  are now `boxShadow`, never Android `elevation`, which ignored a fading parent's opacity.
+- Tab bar: floating capsule; the active tab has a round `surfaceTint` highlight that glides
+  between tabs (instant with Reduce Motion), plus primary colour and a bold label. No underline.
+- Cards use the new `cardEdge` token (barely there in light, same as `border` in dark).
+- Calendar: month on a raised sheet; header = month left, "Today" pill (only when away) and
+  round tinted arrows right (`CalendarHeader`, `IconButton variant="tinted"`). Days show a soft
+  round press highlight; today's number is bold `primaryDeep` (AA on the fertile band).
+
 ## Round 8 (Dec 15, feelings + layout polish, merged to `main`, OTA on runtime 1.2.0)
 
 - "How you feel" has an optional own-words box (`features/feelings/`, `feeling` table,

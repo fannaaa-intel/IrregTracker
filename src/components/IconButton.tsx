@@ -13,9 +13,17 @@ type Props = {
   accessibilityLabel: string;
   onPress: () => void;
   disabled?: boolean;
+  /** 'plain' = no background until pressed; 'tinted' = a soft round surfaceTint button. */
+  variant?: 'plain' | 'tinted';
 };
 
-export function IconButton({ icon: Icon, accessibilityLabel, onPress, disabled = false }: Props) {
+export function IconButton({
+  icon: Icon,
+  accessibilityLabel,
+  onPress,
+  disabled = false,
+  variant = 'plain',
+}: Props) {
   const colors = useThemeColors();
 
   return (
@@ -25,15 +33,25 @@ export function IconButton({ icon: Icon, accessibilityLabel, onPress, disabled =
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          opacity: disabled ? 0.35 : 1,
-          backgroundColor: pressed && !disabled ? colors.surfaceTint : 'transparent',
-        },
-      ]}
+      style={({ pressed }) => {
+        const active = pressed && !disabled;
+        const tinted = variant === 'tinted';
+        return [
+          styles.button,
+          {
+            opacity: disabled ? 0.35 : 1,
+            backgroundColor: tinted || active ? colors.surfaceTint : 'transparent',
+            // A soft press, like Button and Chip (DESIGN.md §6).
+            transform: [{ scale: tinted && active ? 0.94 : 1 }],
+          },
+        ];
+      }}
     >
-      <Icon size={ICON_SIZE} strokeWidth={ICON_STROKE} color={colors.textMuted} />
+      <Icon
+        size={ICON_SIZE}
+        strokeWidth={ICON_STROKE}
+        color={variant === 'tinted' ? colors.primaryDeep : colors.textMuted}
+      />
     </Pressable>
   );
 }
