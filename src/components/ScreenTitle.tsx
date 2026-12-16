@@ -1,8 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { TitleMark } from '@/features/seasonal/components/TitleMark';
 import { spacing, typography, useThemeColors } from '@/theme';
-
-import { Flower } from './Ornaments';
 
 type Props = {
   children: string;
@@ -11,7 +10,8 @@ type Props = {
 };
 
 /**
- * A main tab's large title with a small blush flower beside it (DESIGN.md §4.8), and an optional
+ * A main tab's large title with a small blush flower beside it (DESIGN.md §4.8; a turning
+ * snowflake in the holiday look), and an optional
  * muted line under it. When it scrolls away, TabScreen shows a compact copy in the top bar.
  */
 export function ScreenTitle({ children, subtitle }: Props) {
@@ -25,7 +25,7 @@ export function ScreenTitle({ children, subtitle }: Props) {
         >
           {children}
         </Text>
-        <Flower size={spacing.lg + 2} color={colors.blush} centerColor={colors.petal} />
+        <TitleMark size={spacing.lg + 2} />
       </View>
       {subtitle !== undefined ? (
         <Text style={[typography.body, { color: colors.textMuted }]}>{subtitle}</Text>

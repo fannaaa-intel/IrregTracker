@@ -18,6 +18,10 @@ export const lightColors = {
   noticeBg: '#FDF1E3',
   calm: '#2F6B4F',
   fertile: '#DDF1E8', // decorative only: the possible-fertile-days band
+  // Holiday look accents (Dec 16, 2026), decorative only, never text: see theme/festive.ts.
+  pine: '#2F6B4F',
+  gold: '#D9A441',
+  snow: '#C9D4DC',
 } as const;
 
 export const darkColors: Record<keyof typeof lightColors, string> = {
@@ -37,6 +41,9 @@ export const darkColors: Record<keyof typeof lightColors, string> = {
   noticeBg: '#33261A',
   calm: '#8CC8A8',
   fertile: '#1F3A31',
+  pine: '#5E9B7E',
+  gold: '#E3BC6A',
+  snow: '#E8EEF2',
 };
 
 export type ColorToken = keyof typeof lightColors;

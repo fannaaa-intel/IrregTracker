@@ -9,6 +9,7 @@ import { AppearanceSection } from '@/features/appearance/components/AppearanceSe
 import { AppLockSection, YourDataSection } from '@/features/privacy/components/PrivacySections';
 import { CycleSettingsCards } from '@/features/reminders/components/CycleSettingsCards';
 import { KindNotesSection } from '@/features/reminders/components/KindNotesSection';
+import { HolidayLookSection } from '@/features/seasonal/components/HolidayLookCard';
 import { UpdateRow } from '@/features/updates/components/UpdateRow';
 import { spacing, typography, useThemeColors } from '@/theme';
 
@@ -21,6 +22,7 @@ export default function SettingsScreen() {
       <ScreenTitle subtitle="Reminders, privacy and your data">Settings</ScreenTitle>
 
       <AppearanceSection />
+      <HolidayLookSection />
       <CycleSettingsCards />
       <KindNotesSection />
       <AppLockSection />

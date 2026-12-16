@@ -5,7 +5,6 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { DriftBlob } from '@/components/DriftBlob';
 import { FadeIn } from '@/components/FadeIn';
-import { Flower } from '@/components/Ornaments';
 import { TabScreen } from '@/components/TabScreen';
 import { BackupCard } from '@/features/backup/components/BackupCard';
 import { useBackupReminder } from '@/features/backup/reminder-hooks';
@@ -29,6 +28,11 @@ import { PhaseCard } from '@/features/phases/components/PhaseCard';
 import { cyclePhase } from '@/features/phases/logic';
 import { PredictionCard } from '@/features/prediction/components/PredictionCard';
 import { phraseForDay } from '@/features/reminders/logic';
+import { Baubles } from '@/features/seasonal/components/Baubles';
+import { HolidayPill } from '@/features/seasonal/components/HolidayPill';
+import { TitleMark } from '@/features/seasonal/components/TitleMark';
+import { holidayGreeting } from '@/features/seasonal/logic';
+import { useHolidayLook } from '@/features/seasonal/store';
 import { format, localHour, todayLocal } from '@/lib/date';
 import { spacing, typography, useThemeColors } from '@/theme';
 
@@ -47,6 +51,8 @@ export default function HomeScreen() {
   const fertileOn = useFertileDaysOn() === true;
   const todayLog = useTodayLog(today);
   const strip = useWeekStrip(today, overview, fertileOn);
+  const holiday = useHolidayLook();
+  const greeting = holiday ? holidayGreeting(today) : null;
 
   const logDay = (date: string) => router.push({ pathname: '/log/[date]', params: { date } });
   const logToday = () => logDay(today);
@@ -88,7 +94,12 @@ export default function HomeScreen() {
     <TabScreen
       title={greetingFor(localHour())}
       contentStyle={styles.content}
-      backdrop={<DriftBlob size={260} style={styles.blob} />}
+      backdrop={
+        <>
+          <DriftBlob size={260} style={styles.blob} />
+          {holiday ? <Baubles /> : null}
+        </>
+      }
     >
       <FadeIn style={styles.header}>
         <Text style={[typography.caption, { color: colors.textMuted }]}>
@@ -101,8 +112,9 @@ export default function HomeScreen() {
           >
             {greetingFor(localHour())}
           </Text>
-          <Flower size={spacing.xl} color={colors.blush} centerColor={colors.petal} />
+          <TitleMark size={spacing.xl} />
         </View>
+        {greeting !== null ? <HolidayPill greeting={greeting} /> : null}
       </FadeIn>
 
       {strip !== undefined ? (

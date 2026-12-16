@@ -1,4 +1,5 @@
 import { contrastRatio, WCAG_AA_TEXT } from '../lib/contrast';
+import { festiveDarkColors, festiveLightColors } from './festive';
 import { darkColors, lightColors, type ColorToken, type Colors } from './tokens';
 
 // Text/background pairs that must meet WCAG AA (4.5:1). See CLAUDE.md §6.2 and DESIGN.md §1.
@@ -23,11 +24,14 @@ const textPairs: [fg: ColorToken, bg: ColorToken][] = [
 const palettes: [name: string, colors: Colors][] = [
   ['light', lightColors],
   ['dark', darkColors],
+  ['festive light', festiveLightColors],
+  ['festive dark', festiveDarkColors],
 ];
 
 describe('theme tokens', () => {
-  it('defines the same color tokens for light and dark', () => {
-    expect(Object.keys(darkColors).sort()).toEqual(Object.keys(lightColors).sort());
+  it('defines the same color tokens in every palette', () => {
+    const keys = Object.keys(lightColors).sort();
+    for (const [, colors] of palettes) expect(Object.keys(colors).sort()).toEqual(keys);
   });
 
   it.each(palettes)('%s colors are 6-digit hex values', (_name, colors) => {

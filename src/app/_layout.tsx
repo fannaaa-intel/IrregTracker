@@ -16,6 +16,7 @@ import { AppearanceFader } from '@/features/appearance/components/AppearanceFade
 import { applyStoredAppearance } from '@/features/appearance/store';
 import { AppLockGate } from '@/features/lock/components/AppLockGate';
 import { OpeningOverlay } from '@/features/opening/components/OpeningOverlay';
+import { loadHolidayLook } from '@/features/seasonal/store';
 import { CycleRemindersSync } from '@/features/reminders/components/CycleRemindersSync';
 import { KindNotesSync } from '@/features/reminders/components/KindNotesSync';
 import { UpdateBanner } from '@/features/updates/components/UpdateBanner';
@@ -27,6 +28,7 @@ import { useReduceMotion, useThemeColors } from '@/theme';
 SplashScreen.preventAutoHideAsync();
 // Light / dark choice applies before the first frame, so the app never flashes the wrong theme.
 applyStoredAppearance();
+loadHolidayLook();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

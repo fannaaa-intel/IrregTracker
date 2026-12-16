@@ -67,3 +67,30 @@ export function Sparkle({ size, color, opacity = 1, style }: Props) {
     </Decorative>
   );
 }
+
+// Each arm: a line from the centre with a small "V" near its tip. Three arms through the centre
+// make all six.
+const SNOWFLAKE_ARM = 'M12 2V22M12 5.5L9.6 3.2M12 5.5L14.4 3.2M12 18.5L9.6 20.8M12 18.5L14.4 20.8';
+
+/** A six-armed snowflake (holiday look, DESIGN.md §8). */
+export function Snowflake({ size, color, opacity = 1, style }: Props) {
+  return (
+    <Decorative style={style}>
+      <Svg width={size} height={size} viewBox="0 0 24 24" opacity={opacity}>
+        {[0, 60, 120].map((angle) => (
+          <Path
+            key={angle}
+            d={SNOWFLAKE_ARM}
+            stroke={color}
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            fill="none"
+            rotation={angle}
+            origin="12, 12"
+          />
+        ))}
+        <Circle cx={12} cy={12} r={1.6} fill={color} />
+      </Svg>
+    </Decorative>
+  );
+}

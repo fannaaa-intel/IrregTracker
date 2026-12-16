@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Snowfall } from '@/features/seasonal/components/Snowfall';
+import { useHolidayLook } from '@/features/seasonal/store';
 import { usePageFrame, useTopSpace, useThemeColors } from '@/theme';
 
 import { TopScrim } from './TopScrim';
@@ -19,7 +21,8 @@ type Props = {
 };
 
 /**
- * A tab screen's scrolling page. Content starts below the status bar with room to breathe (more
+ * A tab screen's scrolling page. During the holiday look, snow drifts behind the content.
+ * Content starts below the status bar with room to breathe (more
  * on taller phones), and scrolls up under a soft fade instead of being cut off at the status bar.
  */
 export function TabScreen({ children, contentStyle, backdrop, overlay, title }: Props) {
@@ -28,10 +31,12 @@ export function TabScreen({ children, contentStyle, backdrop, overlay, title }: 
   const topSpace = useTopSpace();
   const frame = usePageFrame();
   const [scrollY] = useState(() => new Animated.Value(0));
+  const holiday = useHolidayLook();
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
       {backdrop}
+      {holiday ? <Snowfall /> : null}
       <Animated.ScrollView
         contentContainerStyle={[contentStyle, frame, { paddingTop: insets.top + topSpace }]}
         showsVerticalScrollIndicator={false}

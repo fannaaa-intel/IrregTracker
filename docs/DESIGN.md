@@ -148,3 +148,18 @@ Avoid: cartoon characters, glitter, gradients across whole screens, busy flower 
 - Alternate app icon: plain blush circle with a white dot. Name: "Cycle" or "Notes".
 - Notifications: "You have a reminder" with no health wording.
 - Lock screen shows only a petal-dot mark, no text.
+
+---
+
+## 8. Holiday look (Dec 16, 2026)
+
+Every year from **Dec 1 through Jan 4** (inclusive) the app wears a festive look, then returns to the pink theme by itself on Jan 5. Settings → Holiday look switches it off (the card shows only during the season). Logic: `features/seasonal/logic.ts`; palettes: `theme/festive.ts`.
+
+- **Colors**: the same tokens, swapped. Light is "snowy morning" (warm snow `#FBF7F2`, cranberry `primary` `#B02A40`, pine, gold). Dark is "winter night" (deep evergreen `#0E1814`, soft cranberry `#F2949F`, candle gold). Text pairs meet AA (`tokens.test.ts`). Flow fills keep their usual colors, so period days look the same.
+- **New decorative tokens** (never text): `pine`, `gold`, `snow`.
+- **Snowfall**: 22 flakes behind every tab's content (soft dots, plus a few turning snowflake shapes up close). Near flakes fall faster than far ones. Each drifts side to side and fades in at the top and out near the bottom. One looping native clock drives them all.
+- **Baubles** (Home): three glass baubles (cranberry, gold, pine) hang from the top edge behind the header and swing ±5° on their strings, out of step.
+- **Title mark**: the flower beside large titles becomes a gold snowflake that turns once every 24 s.
+- **Holiday pill** (Home, under the greeting): "9 days until Christmas", "Christmas Eve", "Merry Christmas", "Happy holidays", "New Year's Eve", "Happy New Year". `surfaceTint` + `primaryDeep`, with a gift (or party popper) icon that wiggles once when it appears.
+- **Motion** stays within §6: falling, drifting, swinging and turning only, no pulsing or twinkling. With Reduce motion everything is still (flakes stay scattered, baubles hang straight).
+
