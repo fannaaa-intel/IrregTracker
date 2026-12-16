@@ -30,6 +30,7 @@ import { PredictionCard } from '@/features/prediction/components/PredictionCard'
 import { phraseForDay } from '@/features/reminders/logic';
 import { Baubles } from '@/features/seasonal/components/Baubles';
 import { HolidayPill } from '@/features/seasonal/components/HolidayPill';
+import { RingScene } from '@/features/seasonal/components/RingScene';
 import { TitleMark } from '@/features/seasonal/components/TitleMark';
 import { holidayGreeting } from '@/features/seasonal/logic';
 import { useHolidayLook } from '@/features/seasonal/store';
@@ -142,7 +143,7 @@ export default function HomeScreen() {
         <>
           {ring !== null ? (
             <FadeIn index={2} style={styles.ringBlock}>
-              <CycleRing model={ring} />
+              <CycleRing model={ring} scene={holiday ? <RingScene /> : undefined} />
               {hint !== null ? <PhaseChip hint={hint} /> : null}
             </FadeIn>
           ) : null}

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { Animated, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Snowflake } from '@/components/Ornaments';
-import { radius, useReduceMotion, useThemeColors } from '@/theme';
+import { radius, useThemeColors } from '@/theme';
 
 import { makeFlakes, SNOW_CYCLE_MS, type Flake } from '../flakes';
+import { useLoop } from '../use-loop';
 
 const FLAKES = makeFlakes();
 
@@ -67,24 +68,8 @@ function FallingFlake({ flake, clock, width, height, color }: FlakeProps) {
  */
 export function Snowfall() {
   const colors = useThemeColors();
-  const reduceMotion = useReduceMotion();
   const { width, height } = useWindowDimensions();
-  const [clock] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    if (reduceMotion !== false) return;
-    clock.setValue(0);
-    const loop = Animated.loop(
-      Animated.timing(clock, {
-        toValue: 1,
-        duration: SNOW_CYCLE_MS,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [clock, reduceMotion]);
+  const clock = useLoop(SNOW_CYCLE_MS);
 
   return (
     <View

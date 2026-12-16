@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing } from 'react-native';
+import { Animated } from 'react-native';
 
 import { Flower, Snowflake } from '@/components/Ornaments';
-import { useReduceMotion, useThemeColors } from '@/theme';
+import { useThemeColors } from '@/theme';
 
 import { useHolidayLook } from '../store';
+import { useLoop } from '../use-loop';
 
 /** One slow turn: calm enough to notice only when you look at it. */
 const TURN_MS = 24_000;
@@ -15,24 +15,7 @@ type Props = {
 
 function TurningSnowflake({ size }: Props) {
   const colors = useThemeColors();
-  const reduceMotion = useReduceMotion();
-  const [turn] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    turn.setValue(0);
-    if (reduceMotion !== false) return;
-    const loop = Animated.loop(
-      Animated.timing(turn, {
-        toValue: 1,
-        duration: TURN_MS,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [turn, reduceMotion]);
-
+  const turn = useLoop(TURN_MS);
   const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   return (
     <Animated.View style={{ transform: [{ rotate }] }}>

@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 
-import { lightColors, spacing, useReduceMotion, useThemeColors, type ColorToken } from '@/theme';
+import { lightColors, spacing, useThemeColors, type ColorToken } from '@/theme';
+
+import { useLoop } from '../use-loop';
+import { WAVE_INPUT, waveDegrees } from '../wave';
 
 type BaubleSpec = {
   size: number;
@@ -23,41 +25,26 @@ const BAUBLES: BaubleSpec[] = [
 /** The glint is white in both themes. */
 const GLINT = lightColors.surface;
 /** How far each one swings either way. */
-const SWING_DEG = 5;
+const SWING = waveDegrees(5);
 
 function Bauble({ spec, top }: { spec: BaubleSpec; top: number }) {
   const colors = useThemeColors();
-  const reduceMotion = useReduceMotion();
-  const [swing] = useState(() => new Animated.Value(0));
-  const { size, period } = spec;
+  const clock = useLoop(spec.period);
+  const { size } = spec;
   const string = top + spec.drop;
   const cap = size * 0.2;
   const r = size / 2;
   const cy = string + cap + r - 1;
   const height = cy + r;
-
-  useEffect(() => {
-    swing.setValue(0);
-    if (reduceMotion !== false) return;
-    const to = (toValue: number) =>
-      Animated.timing(swing, {
-        toValue,
-        duration: period / 2,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver: true,
-      });
-    const loop = Animated.loop(Animated.sequence([to(1), to(-1)]));
-    loop.start();
-    return () => loop.stop();
-  }, [swing, reduceMotion, period]);
-
-  const rotate = swing.interpolate({
-    inputRange: [-1, 1],
-    outputRange: [`-${SWING_DEG}deg`, `${SWING_DEG}deg`],
-  });
+  const rotate = clock.interpolate({ inputRange: WAVE_INPUT, outputRange: SWING });
 
   return (
-    <Animated.View style={[styles.bauble, { transform: [{ rotate }] }]}>
+    <Animated.View
+      // Drawn once into a texture and rotated as a picture, not redrawn every frame.
+      renderToHardwareTextureAndroid
+      shouldRasterizeIOS
+      style={[styles.bauble, { transform: [{ rotate }] }]}
+    >
       <Svg width={size} height={height}>
         <Line
           x1={r}

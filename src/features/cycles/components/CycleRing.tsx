@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -20,6 +20,8 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 type Props = {
   model: RingModel;
+  /** Seasonal decoration around the ring (the holiday tree); takes the lower-left sparkle's place. */
+  scene?: ReactNode;
 };
 
 function Arc({ from, to, color }: { from: number; to: number; color: string }) {
@@ -64,7 +66,7 @@ function useSweep(): Animated.Value {
   return value;
 }
 
-export function CycleRing({ model }: Props) {
+export function CycleRing({ model, scene }: Props) {
   const colors = useThemeColors();
   const sweep = useSweep();
   const usual = model.usual === null ? null : `of usually ${model.usual.min}–${model.usual.max}`;
@@ -123,7 +125,7 @@ export function CycleRing({ model }: Props) {
       {/* Three tiny sparkles around the ring: a soft, girly touch (DESIGN.md §4.8). */}
       <Sparkle size={18} color={colors.petal} style={styles.sparkleA} />
       <Sparkle size={11} color={colors.blush} style={styles.sparkleB} />
-      <Sparkle size={13} color={colors.petal} opacity={0.6} style={styles.sparkleC} />
+      {scene ?? <Sparkle size={13} color={colors.petal} opacity={0.6} style={styles.sparkleC} />}
       <View style={styles.center} pointerEvents="none">
         <Text
           maxFontSizeMultiplier={1.3}
