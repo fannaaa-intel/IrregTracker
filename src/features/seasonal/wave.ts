@@ -22,3 +22,17 @@ export function waveOutput(amplitude: number): number[] {
 export function waveDegrees(amplitude: number): string[] {
   return waveOutput(amplitude).map((v) => `${v}deg`);
 }
+
+/** One sine period moving between `min` and `max`, starting halfway (for a twinkle's brightness). */
+export function waveBetween(min: number, max: number): number[] {
+  const mid = (min + max) / 2;
+  return waveOutput((max - min) / 2).map((v) => mid + v);
+}
+
+/**
+ * Where each of `count` lights starts in its twinkle (0–1). Steps by the golden ratio, so
+ * neighbours are never in step and no two lights share a beat.
+ */
+export function twinklePhases(count: number): number[] {
+  return Array.from({ length: count }, (_, i) => (i * 0.618034) % 1);
+}

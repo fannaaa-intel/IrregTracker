@@ -1,10 +1,11 @@
 import { Animated, StyleSheet } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { lightColors, spacing, useThemeColors, type ColorToken } from '@/theme';
+import { lightColors, spacing, useThemeColors } from '@/theme';
 
 import { useLoop } from '../use-loop';
 import { WAVE_INPUT, waveDegrees } from '../wave';
+import { TwinkleLights, type TreeLight } from './TwinkleLights';
 
 /** The tree's box; the drawing below uses a 48 × 72 grid. */
 export const TREE_WIDTH = spacing.xxxl; // 48
@@ -32,8 +33,8 @@ const SHADES = [
 ];
 // Gold garlands draped across each tier.
 const GARLANDS = ['M9 51Q25 58 41 49', 'M12 36Q25 42 37 34', 'M16 22Q24 26 31 20'];
-// Little lights and baubles along the garlands.
-const LIGHTS: { x: number; y: number; color: ColorToken }[] = [
+// String lights along the garlands (they twinkle: TwinkleLights).
+const LIGHTS: readonly TreeLight[] = [
   { x: 13, y: 53.3, color: 'petal' },
   { x: 24, y: 55.2, color: 'gold' },
   { x: 35, y: 52.4, color: 'snow' },
@@ -59,8 +60,8 @@ function starPath(size: number): string {
 const STAR_PATH = starPath(STAR);
 
 /**
- * Holiday look (DESIGN.md §8): a small Christmas tree with gold garlands, lights and a star.
- * It sways a little in the breeze from its trunk and the star rocks on top; both rest with Reduce
+ * Holiday look (DESIGN.md §8): a small Christmas tree with gold garlands, twinkling lights and a
+ * star. It sways a little in the breeze from its trunk and the star rocks on top; both rest with Reduce
  * motion. Purely decorative.
  */
 export function ChristmasTree() {
@@ -91,12 +92,10 @@ export function ChristmasTree() {
             opacity={0.9}
           />
         ))}
-        {LIGHTS.map((l) => (
-          <Circle key={`${l.x}-${l.y}`} cx={l.x} cy={l.y} r={2} fill={colors[l.color]} />
-        ))}
         {/* A soft glow where the star sits. */}
         <Circle cx={24} cy={6} r={8} fill={colors.gold} opacity={0.22} />
       </Svg>
+      <TwinkleLights lights={LIGHTS} />
       <Animated.View style={[styles.star, { transform: [{ rotate: tilt }] }]}>
         <Svg width={STAR} height={STAR}>
           <Path d={STAR_PATH} fill={colors.gold} strokeLinejoin="round" />

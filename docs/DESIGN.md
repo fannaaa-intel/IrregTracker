@@ -137,7 +137,7 @@ Avoid: cartoon characters, glitter, gradients across whole screens, busy flower 
 - Respect `AccessibilityInfo.isReduceMotionEnabled`. When it's on, there's no blob drift and no ring animation.
 - **Opening** (~1.3 s): blobs bloom, the cycle ring draws around the logo with its window arc and two sparkles, the name and promise rise, then a soft fade into the app. Each motion ≤ 250 ms.
 - **Screens**: content rises in once with a 60 ms stagger (`FadeIn`). The Home ring's arc sweeps in; a small dot marks today.
-- **Ambient**: only very slow drifts (Home blob ~10 s, welcome blobs ~9 s, welcome pictures orbit/float). **No pulsing** anywhere (owner decision).
+- **Ambient**: only very slow drifts (Home blob ~10 s, welcome blobs ~9 s, welcome pictures orbit/float). **No pulsing** anywhere (owner decision), with one exception: the holiday tree's lights twinkle (owner, Dec 16, 2026; §8).
 - **Welcome cards**: pictures keep a calm loop while their card is showing, text rises in line by line, a petal pill slides between the page dots.
 - **Feedback**: buttons and chips shrink slightly when pressed (0.98 / 0.96); the day editor shows a small "Saved" after each change.
 
@@ -163,5 +163,6 @@ Every year from **Dec 1 through Jan 4** (inclusive) the app wears a festive look
 - **Smooth loops** (Dec 16, 2026): every ambient loop is one linear 0 → 1 timing looped on the native thread, shaped with `interpolate` (`features/seasonal/wave.ts`, `use-loop.ts`). Don't chain "to 1, then back" in an `Animated.sequence`: JS has to start every half, so a busy JS thread shows as a hitch at each turnaround (the first baubles stuttered this way).
 - **Title mark**: the flower beside large titles becomes a gold snowflake that turns once every 24 s.
 - **Holiday pill** (Home, under the greeting): "9 days until Christmas", "Christmas Eve", "Merry Christmas", "Happy holidays", "New Year's Eve", "Happy New Year". `surfaceTint` + `primaryDeep`, with a gift (or party popper) icon that wiggles once when it appears.
-- **Motion** stays within §6: falling, drifting, swinging and turning only, no pulsing or twinkling. With Reduce motion everything is still (flakes stay scattered, baubles hang straight).
+- **Twinkle lights** (owner, Dec 16, 2026): the tree's eight string lights softly brighten and dim (35–100%, with a faint glow) over 2.6 s, each on its own beat (golden-ratio phases), so the tree never blinks in step. They're the only pulsing element in the app.
+- **Motion** stays within §6 apart from the twinkle lights: falling, drifting, swinging and turning. With Reduce motion everything is still (flakes stay scattered, baubles hang straight).
 
