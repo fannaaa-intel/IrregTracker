@@ -2,7 +2,8 @@ import { addDays } from '../../lib/date';
 import { steadyCycles } from '../__fixtures__/histories';
 import { deriveCycles } from '../cycles/logic';
 import type { Symptom } from '../symptoms/logic';
-import { PATTERN_WINDOW_DAYS, patternText, symptomPatterns } from './logic';
+import { predictNextPeriod } from '../prediction/logic';
+import { PATTERN_WINDOW_DAYS, patternText, symptomPatterns, usualSymptomsText } from './logic';
 
 // Four steady 28-day cycles: five period starts (the last one is the open cycle).
 const fixture = steadyCycles(4);
@@ -43,6 +44,32 @@ describe('symptomPatterns', () => {
       ...around('cramps', 0, 5),
     ]);
     expect(result.map((p) => p.symptom)).toEqual(['cramps', 'headache']);
+  });
+});
+
+describe('usualSymptomsText', () => {
+  const patterns = symptomPatterns(history, [
+    ...around('cramps', -1, 5),
+    ...around('bloating', -2, 4),
+    ...around('acne', -3, 3),
+    ...around('nausea', 0, 3),
+  ]);
+  const on = (today: string, list = patterns) =>
+    usualSymptomsText(list, predictNextPeriod(history, [], today), today);
+  // Four steady cycles: the likely window opens 26 days after the last start.
+  const opens = addDays(fixture.lastStart, 26);
+
+  it('shows from 7 days before the likely window (boundary), and while late', () => {
+    expect(on(addDays(opens, -PATTERN_WINDOW_DAYS - 1))).toBeNull();
+    const text = 'Logged around your past periods: cramps, bloating and acne.';
+    expect(on(addDays(opens, -PATTERN_WINDOW_DAYS))).toBe(text);
+    expect(on(addDays(opens, 20))).toBe(text);
+  });
+
+  it('says nothing without patterns or while learning', () => {
+    expect(on(opens, [])).toBeNull();
+    const learning = { state: 'learning', cyclesCounted: 1, cyclesNeeded: 2 } as const;
+    expect(usualSymptomsText(patterns, learning, opens)).toBeNull();
   });
 });
 

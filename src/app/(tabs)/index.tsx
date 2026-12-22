@@ -23,6 +23,7 @@ import { PhaseChip } from '@/features/home/components/PhaseChip';
 import { WeekStrip } from '@/features/home/components/WeekStrip';
 import { useTodayLog, useWeekStrip } from '@/features/home/hooks';
 import { greetingFor, logButtonLabel, phaseHint } from '@/features/home/logic';
+import { symptomPatterns, usualSymptomsText } from '@/features/insights/logic';
 import { useOnboardingState } from '@/features/onboarding/hooks';
 import { PhaseCard } from '@/features/phases/components/PhaseCard';
 import { cyclePhase } from '@/features/phases/logic';
@@ -34,6 +35,7 @@ import { RingScene } from '@/features/seasonal/components/RingScene';
 import { TitleMark } from '@/features/seasonal/components/TitleMark';
 import { holidayGreeting } from '@/features/seasonal/logic';
 import { useHolidayLook } from '@/features/seasonal/store';
+import { useSymptomEntries } from '@/features/symptoms/hooks';
 import { format } from '@/lib/date';
 import { useHour, useToday } from '@/lib/use-today';
 import { spacing, typography, useThemeColors } from '@/theme';
@@ -54,6 +56,7 @@ export default function HomeScreen() {
   const fertileOn = useFertileDaysOn() === true;
   const todayLog = useTodayLog(today);
   const strip = useWeekStrip(today, overview, fertileOn);
+  const symptoms = useSymptomEntries();
   const holiday = useHolidayLook();
   const greeting = holiday ? holidayGreeting(today) : null;
 
@@ -78,6 +81,10 @@ export default function HomeScreen() {
           open,
           fertile: fertileOn ? overview.fertile : null,
         });
+  const usualSymptoms =
+    overview === undefined || symptoms === undefined
+      ? null
+      : usualSymptomsText(symptomPatterns(overview.history, symptoms), overview.prediction, today);
   // On a possible fertile day the chip says so, so the card (and its "not contraception" line)
   // stays in view instead of folding away.
   const fertileToday = hint?.kind === 'fertile' || hint?.kind === 'ovulation';
@@ -189,6 +196,7 @@ export default function HomeScreen() {
               prediction={overview.prediction}
               later={overview.later}
               record={overview.record}
+              usualSymptoms={usualSymptoms}
               onLogMissedStart={() => router.navigate('/calendar')}
             />
           </FadeIn>

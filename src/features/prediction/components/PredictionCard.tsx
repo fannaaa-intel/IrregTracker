@@ -22,12 +22,20 @@ type Props = {
   /** Windows for the periods after this one; the section hides when there are none. */
   later?: readonly DateRange[];
   record?: PredictionRecord | null;
+  /** What she usually logs around her period (insights/logic.ts), when it's near. */
+  usualSymptoms?: string | null;
   /** While late: opens the calendar so she can log a start she missed. */
   onLogMissedStart?: () => void;
 };
 
 /** Next-period window + confidence, or "still learning". Never a single date (CLAUDE.md §2.1). */
-export function PredictionCard({ prediction, later = [], record = null, onLogMissedStart }: Props) {
+export function PredictionCard({
+  prediction,
+  later = [],
+  record = null,
+  usualSymptoms = null,
+  onLogMissedStart,
+}: Props) {
   const colors = useThemeColors();
 
   if (prediction.state === 'learning') {
@@ -56,6 +64,9 @@ export function PredictionCard({ prediction, later = [], record = null, onLogMis
       ) : null}
       {late !== null && onLogMissedStart !== undefined ? (
         <Button variant="quiet" label="Log a start I missed" onPress={onLogMissedStart} />
+      ) : null}
+      {usualSymptoms !== null ? (
+        <Text style={[typography.body, { color: colors.text }]}>{usualSymptoms}</Text>
       ) : null}
       {later.length > 0 ? (
         <View style={[styles.later, { borderColor: colors.border }]}>

@@ -25,6 +25,16 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 11 (Dec 22, reminders and tags, JS only, runtime 1.2.0)
+
+- Tapping a cycle reminder opens the right place (`reminders/tap-hooks.ts`, `tapTarget`): today's
+  editor, the calendar (late check-ins) or Home. Kind notes just open the app.
+- Notification updates run one at a time (`reminders/queue.ts`), so an older plan can't finish last.
+  Anything that schedules or cancels notifications must go through `inOrder`.
+- Tags follow their cycle when its first day is corrected (`cycles/tag-follow.ts`, up to 7 days).
+  `overview.tags` has `storedAs`, the date the tag is saved under; remove tags by that date.
+- Home's next-period card names symptoms from her own patterns from 7 days before the window.
+
 ## Round 10 (Dec 22, better predictions, OTA on runtime 1.2.0)
 
 - JS only: no migration, no new dependency, no app.json change.

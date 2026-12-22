@@ -3,7 +3,8 @@
 import { diffDays, type LocalDate } from '../../lib/date';
 import { median } from '../../lib/stats';
 import type { CycleHistory } from '../cycles/logic';
-import { SYMPTOMS, symptomLabel, type Symptom } from '../symptoms/logic';
+import type { Prediction } from '../prediction/logic';
+import { symptomList, SYMPTOMS, symptomLabel, type Symptom } from '../symptoms/logic';
 
 /** A pattern needs the symptom logged around at least this many periods. Product decision. */
 export const PATTERN_MIN_PERIODS = 3;
@@ -51,6 +52,25 @@ export function symptomPatterns(
     }
   }
   return patterns.sort((a, b) => b.periods - a.periods || a.offset - b.offset);
+}
+
+/** Home mentions at most this many, most consistent first. */
+const USUAL_SYMPTOMS_SHOWN = 3;
+
+/**
+ * "What to expect" for the days before and during the likely window, from her own patterns. Null
+ * at other times, while learning, and during a logged period. It says what she logged before,
+ * not what will happen.
+ */
+export function usualSymptomsText(
+  patterns: readonly SymptomPattern[],
+  prediction: Prediction,
+  today: LocalDate,
+): string | null {
+  if (prediction.state !== 'window' || patterns.length === 0) return null;
+  if (diffDays(prediction.expected.start, today) > PATTERN_WINDOW_DAYS) return null;
+  const names = symptomList(patterns.slice(0, USUAL_SYMPTOMS_SHOWN).map((p) => p.symptom));
+  return `Logged around your past periods: ${names}.`;
 }
 
 const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
