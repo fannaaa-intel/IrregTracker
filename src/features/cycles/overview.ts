@@ -21,10 +21,12 @@ import {
   type PeriodDayInput,
 } from './logic';
 import { summarizeCycles, type CycleSummary } from './summary';
+import { followTags, type Followed } from './tag-follow';
 
 export type CycleOverview = {
   history: CycleHistory;
-  tags: StoredCycleTag[];
+  /** Matched to today's cycle starts, even after a first day was corrected (tag-follow.ts). */
+  tags: Followed<StoredCycleTag>[];
   prediction: Prediction;
   /** Likely windows for the periods after the next one; often empty for irregular cycles. */
   later: DateRange[];
@@ -58,10 +60,11 @@ export type OverviewRows = {
 };
 
 export function buildOverview(
-  { days, tags, confirmed, tests = [], mucus = [], medicine = false }: OverviewRows,
+  { days, tags: storedTags, confirmed, tests = [], mucus = [], medicine = false }: OverviewRows,
   today: LocalDate,
 ): CycleOverview {
   const history = deriveCycles(days, { confirmedShortCycles: confirmed });
+  const tags = followTags(history, storedTags);
   const prediction = predictNextPeriod(
     history,
     tags,

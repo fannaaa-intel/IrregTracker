@@ -184,6 +184,7 @@ CREATE TABLE ovulation_test (        -- migration 4, optional LH test strips
    `cycleLength = nextStart − start` (in days).
 4. The latest cycle is **open** (no length yet); it drives "Day X of cycle".
 5. Cycles shorter than 10 days are almost always a logging mistake. Show them, but ask her to confirm before they count.
+6. A tag follows its cycle when the first day is corrected by up to 7 days (`tag-follow.ts`).
 
 ---
 

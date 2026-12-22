@@ -43,10 +43,17 @@ export function useCycleActions() {
     notifyDbChange();
   };
   return {
-    /** Tags a cycle; a new tag leaves the cycle out of predictions by default (PLAN.md §5). */
-    setTag: (cycleStart: LocalDate, reason: TagReason, exclude = true) =>
-      write(() => cycleTagRepo.upsert(db, { cycleStart, reason, note: null, exclude })),
-    removeTag: (cycleStart: LocalDate) => write(() => cycleTagRepo.delete(db, cycleStart)),
+    /**
+     * Tags a cycle; a new tag leaves the cycle out of predictions by default (PLAN.md §5).
+     * `storedAs`: where its current tag is saved, if the cycle's first day moved since.
+     */
+    setTag: (cycleStart: LocalDate, reason: TagReason, exclude = true, storedAs = cycleStart) =>
+      write(async () => {
+        await cycleTagRepo.upsert(db, { cycleStart, reason, note: null, exclude });
+        if (storedAs !== cycleStart) await cycleTagRepo.delete(db, storedAs);
+      }),
+    /** Takes the tag's `storedAs` date. */
+    removeTag: (storedAs: LocalDate) => write(() => cycleTagRepo.delete(db, storedAs)),
     confirmShortCycle: (cycleStart: LocalDate) =>
       write(() => settingRepo.confirmShortCycle(db, cycleStart)),
   };

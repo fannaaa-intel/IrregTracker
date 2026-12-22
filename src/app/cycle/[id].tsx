@@ -38,11 +38,11 @@ export default function CycleDetailScreen() {
         onBack={back}
         onTagChange={(reason) =>
           reason === null
-            ? actions.removeTag(start)
-            : actions.setTag(start, reason, stored?.exclude ?? true)
+            ? actions.removeTag(stored?.storedAs ?? start)
+            : actions.setTag(start, reason, stored?.exclude ?? true, stored?.storedAs)
         }
         onExcludeChange={(exclude) => {
-          if (stored !== undefined) actions.setTag(start, stored.reason, exclude);
+          if (stored !== undefined) actions.setTag(start, stored.reason, exclude, stored.storedAs);
         }}
         onConfirmShort={() => actions.confirmShortCycle(start)}
         onOpenCalendar={() => router.navigate('/calendar')}
