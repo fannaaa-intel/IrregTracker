@@ -27,7 +27,9 @@ export default function DayEditorScreen() {
 
   // Only past and present days can be logged; anything else goes back to the calendar.
   if (!valid) return <Redirect href="/calendar" />;
-  return <DayEditorForDate date={date} />;
+  // A tapped reminder can change the date while this is open: start fresh, so text typed for one
+  // day never shows or saves on another.
+  return <DayEditorForDate key={date} date={date} />;
 }
 
 function DayEditorForDate({ date }: { date: string }) {
@@ -44,12 +46,19 @@ function DayEditorForDate({ date }: { date: string }) {
   const fertileOn = useFertileDaysOn() === true;
 
   const [savedVersion, setSavedVersion] = useState(0);
+  const [saveFailed, setSaveFailed] = useState(false);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/calendar'));
   // Every change saves at once; a short "Saved" confirms it.
   const save = (task: Promise<void>) => {
     task.then(
-      () => setSavedVersion((v) => v + 1),
-      () => console.warn('A day could not be saved.'),
+      () => {
+        setSaveFailed(false);
+        setSavedVersion((v) => v + 1);
+      },
+      () => {
+        console.warn('A day could not be saved.');
+        setSaveFailed(true);
+      },
     );
   };
   const protection = intimacy.protection;
@@ -66,7 +75,14 @@ function DayEditorForDate({ date }: { date: string }) {
   return (
     <StackScreen
       contentStyle={styles.content}
-      header={<DayEditorHeader date={date} onClose={close} savedVersion={savedVersion} />}
+      header={
+        <DayEditorHeader
+          date={date}
+          onClose={close}
+          savedVersion={savedVersion}
+          saveFailed={saveFailed}
+        />
+      }
     >
       {flow === undefined ||
       symptoms.symptoms === undefined ||
