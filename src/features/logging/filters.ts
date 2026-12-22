@@ -24,6 +24,7 @@ export const layerLabel: Record<CalendarLayer, string> = {
 export type LayerInput = {
   flows: ReadonlyMap<LocalDate, Flow>;
   window: DateWindow | null;
+  later?: readonly DateWindow[];
   fertile: FertileDays | null;
   intimacy: ReadonlySet<LocalDate>;
   symptoms: ReadonlySet<LocalDate>;
@@ -34,6 +35,7 @@ export function applyLayers(input: LayerInput, visible: ReadonlySet<CalendarLaye
   return {
     flows: visible.has('period') ? input.flows : new Map(),
     window: visible.has('predicted') ? input.window : null,
+    later: visible.has('predicted') ? input.later : [],
     fertile: visible.has('fertile') ? input.fertile : null,
     intimacy: visible.has('sex') ? input.intimacy : new Set(),
     symptoms: visible.has('symptoms') ? input.symptoms : new Set(),

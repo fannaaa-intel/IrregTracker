@@ -52,6 +52,10 @@ export const PERSONAL_LUTEAL_CYCLES = 2;
 export const MUCUS_OVULATION_AROUND_PEAK = 2;
 /** Fertile days continue this many days after the peak day (Billings "peak + 3"). */
 export const MUCUS_FERTILE_AFTER_PEAK = 3;
+/** After a positive LH test, the next period likely starts within ± this of ovulation + luteal. */
+export const LH_NEXT_PERIOD_WITHIN = 3;
+/** The same from the last fertile-type discharge day, a less exact sign of ovulation. */
+export const MUCUS_NEXT_PERIOD_WITHIN = 4;
 /** Start LH tests on cycle day (shortest cycle − this), with a typical luteal phase. Clearblue. */
 export const LH_TEST_START = 17;
 /** Testing reminders cover at most this many days per cycle. Product decision. */

@@ -8,6 +8,12 @@ import { lhTestingDays, type TestingDays } from '../fertility/testing';
 import type { TestResult } from '../fertility/tests';
 import { predictNextPeriod, type Prediction } from '../prediction/logic';
 import {
+  laterWindows,
+  predictionRecord,
+  type DateRange,
+  type PredictionRecord,
+} from '../prediction/outlook';
+import {
   countedCycles,
   cycleDay,
   deriveCycles,
@@ -20,6 +26,10 @@ export type CycleOverview = {
   history: CycleHistory;
   tags: StoredCycleTag[];
   prediction: Prediction;
+  /** Likely windows for the periods after the next one; often empty for irregular cycles. */
+  later: DateRange[];
+  /** How often the windows held her recent periods, or null with too few to check. */
+  record: PredictionRecord | null;
   /** "Day X of cycle", or null with nothing logged. */
   day: number | null;
   summary: CycleSummary | null;
@@ -41,7 +51,8 @@ export type OverviewRows = {
   mucus?: readonly MucusEntry[];
   /**
    * She uses hormonal birth control or a medicine that changes her cycle (Settings). Fertile
-   * days, ovulation, test days and phases are then left out; the period window stays.
+   * days, ovulation, test days and phases are then left out; the period window stays, from past
+   * cycles only (tests and discharge don't mean the same thing then).
    */
   medicine?: boolean;
 };
@@ -51,7 +62,12 @@ export function buildOverview(
   today: LocalDate,
 ): CycleOverview {
   const history = deriveCycles(days, { confirmedShortCycles: confirmed });
-  const prediction = predictNextPeriod(history, tags, today);
+  const prediction = predictNextPeriod(
+    history,
+    tags,
+    today,
+    medicine ? undefined : { tests, mucus },
+  );
   const fertility: FertileStatus = medicine
     ? { state: 'medicine' }
     : fertileStatus(history, tags, prediction, tests, mucus);
@@ -59,6 +75,8 @@ export function buildOverview(
     history,
     tags,
     prediction,
+    later: laterWindows(history, tags, prediction),
+    record: predictionRecord(history, tags),
     day: cycleDay(history.open, today),
     summary: summarizeCycles(countedCycles(history.closed, tags)),
     fertile: fertility.state === 'shown' ? fertility.estimate : null,

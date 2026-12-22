@@ -3,7 +3,9 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { addDays } from '@/lib/date';
 
 import { buildHistory, regular } from '../../__fixtures__/histories';
+import { between } from '../../prediction/copy';
 import { predictNextPeriod } from '../../prediction/logic';
+import { laterWindows, predictionRecord } from '../../prediction/outlook';
 import { PredictionCard } from '../../prediction/components/PredictionCard';
 import { deriveCycles } from '../logic';
 import { ringModel, summarizeCycles } from '../summary';
@@ -31,6 +33,25 @@ describe('Home parts', () => {
     expect(screen.getByText(/^Likely between /)).toBeTruthy();
     expect(screen.getByLabelText('High confidence')).toBeTruthy();
     expect(screen.queryByText(/later than the usual range/)).toBeNull();
+  });
+
+  it('lists later windows and the look back, only when there are any', async () => {
+    const prediction = predictNextPeriod(history, [], regular.lastStart);
+    const later = laterWindows(history, [], prediction);
+    await render(
+      <PredictionCard
+        prediction={prediction}
+        later={later}
+        record={predictionRecord(history, [])}
+      />,
+    );
+    expect(screen.getByText('After that, likely between')).toBeTruthy();
+    for (const range of later) expect(screen.getByText(between(range))).toBeTruthy();
+    expect(screen.getByText(/4 of your last 4 periods started inside the window\.$/)).toBeTruthy();
+
+    await screen.rerender(<PredictionCard prediction={prediction} />);
+    expect(screen.queryByText('After that, likely between')).toBeNull();
+    expect(screen.queryByText(/Checked against/)).toBeNull();
   });
 
   it('shows a calm late note past the window', async () => {

@@ -194,16 +194,26 @@ CREATE TABLE ovulation_test (        -- migration 4, optional LH test strips
 input:  closed cycles (newest first), tags, today
 use:    last 12 closed cycles that are NOT excluded
 n < 3   → state "learning"  (show day counter only)
-center  = median(lengths)
-spread  = n >= 4 ? max(ceil(IQR / 2), 2) : max(ceil((max - min) / 2), 3)
-window  = [lastStart + center - spread, lastStart + center + spread]
+weights = 2^(-age / 6)              (a cycle 6 cycles ago counts half)
+center  = round(weighted median(lengths))
+spread  = weighted 80% quantile of |length - center|, rounded up, at least 2 (3 when n < 4)
+usual   = [lastStart + center - spread, lastStart + center + spread]
 confidence:
   high    n >= 6 and stdev <= 3
   medium  n >= 4 and stdev <= 7
   low     otherwise
-late    = today > window.end   → "Your period is X days later than the usual range"
+expected = usual, or the window from this cycle's body sign (positive LH test, or discharge
+          whose peak has passed) + luteal phase; see HEALTH_RULES.md "Next period from a body sign"
+late    = today > expected.end   → "Your period is X days later than the usual range"
           and the shown window moves to [today, today + width], confidence low (like Clue/Fitbit)
 ```
+- **Backtest (Dec 22, 2026, made-up histories):** share of real starts inside the old window
+  (median ± IQR/2) → this one: regular 82 → 87%, irregular 56 → 78%, slowly changing 48 → 73%.
+  The cost is a wider window for irregular cycles (about 11 days instead of 7).
+- **Later periods** (`outlook.ts`): up to 2 more windows, widening with each cycle ahead; hidden when
+  wider than 14 days, late or learning. Dotted band on the calendar, listed on the Home card.
+- **Look back:** Home says how many of her last 3–6 periods started inside the window the same
+  method would have shown.
 - Copy always says **"likely between"**, never "due on".
 - Show the window on the calendar as a soft dashed band, not as filled days.
 

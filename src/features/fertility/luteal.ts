@@ -23,12 +23,14 @@ export type Luteal = {
 export const TYPICAL: Luteal = { days: TYPICAL_LUTEAL, cycles: 0 };
 
 /** Ovulation is taken as the day after the first positive test (it follows in ~24–36 h). */
+export const OVULATION_AFTER_POSITIVE = 1;
+
 function measured(cycle: ClosedCycle, positives: readonly LocalDate[]): number | null {
   const first = positives.find(
     (date) => diffDays(date, cycle.period.end) > 0 && diffDays(cycle.nextStart, date) > 0,
   );
   if (first === undefined) return null;
-  const days = diffDays(cycle.nextStart, first) - 1;
+  const days = diffDays(cycle.nextStart, first) - OVULATION_AFTER_POSITIVE;
   return days >= LUTEAL_MIN && days <= LUTEAL_MAX ? days : null;
 }
 

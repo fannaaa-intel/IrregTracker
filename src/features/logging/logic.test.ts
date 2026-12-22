@@ -4,6 +4,7 @@ import {
   dayContext,
   dayLabel,
   fertileSegments,
+  laterSegments,
   weekdayInitials,
   windowSegments,
   type DayCell,
@@ -112,6 +113,24 @@ describe('fertile days on the grid', () => {
     );
     expect(cells[4]).toMatchObject({ hasIntimacy: true, hasSymptoms: false });
     expect(cells[5]).toMatchObject({ hasIntimacy: false, hasSymptoms: true });
+  });
+});
+
+describe('later periods', () => {
+  it('marks days in a later window, but not logged ones, and says so', () => {
+    const later = [{ start: '2026-03-10', end: '2026-03-12' }];
+    const grid = buildMonthGrid(
+      { year: 2026, month: 3 },
+      { flows: new Map([['2026-03-11', 'light']]), window: null, later, today: '2026-03-01' },
+    );
+    const cells = grid.weeks.flat().filter((c) => c !== null);
+    const marked = cells.filter((c) => c.inLaterWindow === true);
+    expect(marked.map((c) => c.dayOfMonth)).toEqual([10, 12]);
+    expect(dayLabel(marked[0], 'en-US')).toBe('March 10, in a later likely period window');
+    expect(laterSegments(grid.weeks[1])).toEqual([
+      { from: 2, to: 2 },
+      { from: 4, to: 4 },
+    ]);
   });
 });
 

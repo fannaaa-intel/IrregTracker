@@ -92,7 +92,7 @@ Use these sparingly. One or two per screen is enough.
 2. **Soft blobs**: 1–2 organic SVG blob shapes in `blush` at 40–60% opacity, partly off-screen behind the Home header and the onboarding cards. They are static, or drift very slowly (respect Reduce Motion).
 3. **No decorative dot rows** (owner, Nov 19, 2026): the old petal-dot dividers looked like page dots and made people try to swipe. Rows of small dots are reserved for real pagination (the welcome cards).
 4. **Droplet marks**: a simple rounded droplet icon for flow (1–3 droplets). It's also the app's core icon motif.
-5. **Dashed window band**: on the calendar, predicted days get a `blush` dashed rounded outline that connects across the days, plus "Likely window" in the legend.
+5. **Dashed window band**: on the calendar, predicted days get a `blush` dashed rounded outline that connects across the days, plus "Likely window" in the legend. Windows for later periods use the same band, thinner and dotted, with their own legend row (Dec 22, 2026).
 6. **Line icons**: `lucide-react-native`, stroke width 1.5, size 22, color `textMuted` (or `primary` when active).
 7. **Empty states**: one small blob + one friendly sentence ("Nothing logged yet. Tap a day to start.").
 

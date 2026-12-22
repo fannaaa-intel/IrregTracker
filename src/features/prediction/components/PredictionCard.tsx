@@ -1,21 +1,33 @@
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { typography, useThemeColors } from '@/theme';
+import { spacing, typography, useThemeColors } from '@/theme';
 
-import { lateHint, lateText, learningText, windowText } from '../copy';
+import {
+  basisText,
+  between,
+  lateHint,
+  lateText,
+  learningText,
+  recordText,
+  windowText,
+} from '../copy';
 import type { Prediction } from '../logic';
+import type { DateRange, PredictionRecord } from '../outlook';
 import { ConfidenceChip } from './ConfidenceChip';
 
 type Props = {
   prediction: Prediction;
+  /** Windows for the periods after this one; the section hides when there are none. */
+  later?: readonly DateRange[];
+  record?: PredictionRecord | null;
   /** While late: opens the calendar so she can log a start she missed. */
   onLogMissedStart?: () => void;
 };
 
 /** Next-period window + confidence, or "still learning". Never a single date (CLAUDE.md §2.1). */
-export function PredictionCard({ prediction, onLogMissedStart }: Props) {
+export function PredictionCard({ prediction, later = [], record = null, onLogMissedStart }: Props) {
   const colors = useThemeColors();
 
   if (prediction.state === 'learning') {
@@ -45,9 +57,28 @@ export function PredictionCard({ prediction, onLogMissedStart }: Props) {
       {late !== null && onLogMissedStart !== undefined ? (
         <Button variant="quiet" label="Log a start I missed" onPress={onLogMissedStart} />
       ) : null}
+      {later.length > 0 ? (
+        <View style={[styles.later, { borderColor: colors.border }]}>
+          <Text style={[typography.label, { color: colors.text }]}>After that, likely between</Text>
+          {later.map((range) => (
+            <Text key={range.start} style={[typography.body, { color: colors.textMuted }]}>
+              {between(range)}
+            </Text>
+          ))}
+        </View>
+      ) : null}
       <Text style={[typography.caption, { color: colors.textMuted }]}>
-        Based on your last {prediction.cyclesCounted} cycles.
+        {basisText(prediction)}
+        {record !== null ? ` ${recordText(record)}` : ''}
       </Text>
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  later: {
+    gap: spacing.xs,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+});

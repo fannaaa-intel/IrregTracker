@@ -51,19 +51,17 @@ describe('still learning', () => {
 });
 
 describe('window', () => {
-  it('uses half the range (at least 3 days) with exactly 3 cycles', () => {
+  it('reaches at least 3 days each way with exactly 3 cycles', () => {
     expect(offsets(steadyCycles(3), predict(steadyCycles(3)))).toEqual([25, 31]);
-    const spread = buildHistory([26, 30, 34]); // median 30, range 8 -> ±4
+    const spread = buildHistory([26, 30, 34]);
     expect(offsets(spread, predict(spread))).toEqual([26, 34]);
   });
 
-  it('uses half the IQR (at least 2 days) from 4 cycles on', () => {
-    // regular: median 28, IQR 0.5 -> ±2
+  it('holds most of her past cycles from 4 cycles on, and at least 2 days each way', () => {
     expect(offsets(regular, predict(regular))).toEqual([26, 30]);
-    // irregular: median 33.5, IQR 4.75 -> ±3, rounded outward
-    expect(offsets(irregular, predict(irregular))).toEqual([30, 37]);
-    // very irregular: median 35, IQR 14.75 -> ±8
-    expect(offsets(veryIrregular, predict(veryIrregular))).toEqual([27, 43]);
+    // 7 of her 8 cycles
+    expect(offsets(irregular, predict(irregular))).toEqual([27, 39]);
+    expect(offsets(veryIrregular, predict(veryIrregular))).toEqual([23, 49]);
   });
 
   it('uses only the last 12 counted cycles', () => {

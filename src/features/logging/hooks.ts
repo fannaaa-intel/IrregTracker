@@ -77,6 +77,7 @@ export function useCalendar(today: LocalDate) {
     {
       flows,
       window,
+      later: overview?.later ?? [],
       fertile: showFertile ? (overview?.fertile ?? null) : null,
       intimacy: new Set(intimacyEntries.map((e) => e.date)),
       symptoms: new Set(symptomEntries.map((e) => e.date)),
@@ -106,6 +107,7 @@ export function useCalendar(today: LocalDate) {
     monthKey: monthIndex(month),
     report,
     showFertile,
+    showLater: (overview?.later.length ?? 0) > 0,
     visible,
     toggleLayer: (layer: CalendarLayer) => setVisible((current) => toggleLayer(current, layer)),
     mode,

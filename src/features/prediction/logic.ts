@@ -1,19 +1,18 @@
 // Next-period window + confidence (PLAN.md §6). Pure: pass `today` in.
 // Always a window, never a single date (CLAUDE.md §2.1).
 import { addDays, diffDays, type LocalDate } from '../../lib/date';
-import { iqr, median, range, stdev } from '../../lib/stats';
+import { stdev } from '../../lib/stats';
 import { countedCycles, type CycleHistory, type CycleTag } from '../cycles/logic';
 import { MIN_CYCLES_FOR_PREDICTION } from '../flags/thresholds';
+import { signWindow, type BodySigns, type SignWindow } from './signs';
+import { lengthWindow, MAX_CYCLES } from './window';
 
 // Product rules from PLAN.md §6.
-const MAX_CYCLES = 12;
-const IQR_MIN_CYCLES = 4;
-const MIN_SPREAD_WITH_IQR = 2;
-const MIN_SPREAD_WITH_RANGE = 3;
 const HIGH = { minCycles: 6, maxStdev: 3 };
 const MEDIUM = { minCycles: 4, maxStdev: 7 };
 
 export type Confidence = 'low' | 'medium' | 'high';
+const RANK: Record<Confidence, number> = { low: 0, medium: 1, high: 2 };
 
 export type Prediction =
   | {
@@ -26,15 +25,19 @@ export type Prediction =
       state: 'window';
       /**
        * The window to show: "likely between start and end", both inclusive. Once she is past the
-       * usual range with no new period logged, it moves forward to start today (like Clue and
+       * expected range with no new period logged, it moves forward to start today (like Clue and
        * Fitbit do), so it never points at days that have already gone by.
        */
       window: { start: LocalDate; end: LocalDate };
-      /** The window from her history alone; equal to `window` until she is late. */
+      /** This cycle's window before any "late" move: from a body sign, else the same as `usual`. */
+      expected: { start: LocalDate; end: LocalDate };
+      /** The window from her past cycle lengths alone ("of usually 26–30"). */
       usual: { start: LocalDate; end: LocalDate };
+      /** The body sign this cycle that `expected` comes from, or null for past cycles. */
+      sign: SignWindow | null;
       confidence: Confidence;
       cyclesCounted: number;
-      /** Days past the usual window's end with no new period logged; 0 when not late. */
+      /** Days past the expected window's end with no new period logged; 0 when not late. */
       daysLate: number;
     };
 
@@ -46,21 +49,25 @@ function confidenceFor(lengths: readonly number[]): Confidence {
   return 'low';
 }
 
-function halfWidth(lengths: readonly number[]): number {
-  if (lengths.length >= IQR_MIN_CYCLES) {
-    return Math.max(Math.ceil(iqr(lengths) / 2), MIN_SPREAD_WITH_IQR);
-  }
-  return Math.max(Math.ceil(range(lengths) / 2), MIN_SPREAD_WITH_RANGE);
+/**
+ * A positive test this cycle always decides the window. Discharge is a softer sign, so it only
+ * does when it's at least as sure as her past cycles.
+ */
+function signDecides(sign: SignWindow | null, fromCycles: Confidence): sign is SignWindow {
+  if (sign === null) return false;
+  return sign.source === 'test' || RANK[sign.confidence] >= RANK[fromCycles];
 }
+
+const NO_SIGNS: BodySigns = { tests: [], mucus: [] };
 
 export function predictNextPeriod(
   history: CycleHistory,
   tags: readonly CycleTag[],
   today: LocalDate,
+  signs: BodySigns = NO_SIGNS,
 ): Prediction {
-  const lengths = countedCycles(history.closed, tags)
-    .slice(0, MAX_CYCLES)
-    .map((cycle) => cycle.length);
+  const counted = countedCycles(history.closed, tags);
+  const lengths = counted.slice(0, MAX_CYCLES).map((cycle) => cycle.length);
 
   if (lengths.length < MIN_CYCLES_FOR_PREDICTION || history.open === null) {
     return {
@@ -70,35 +77,31 @@ export function predictNextPeriod(
     };
   }
 
-  const center = median(lengths);
-  const spread = halfWidth(lengths);
+  const { center, spread } = lengthWindow(lengths);
   const lastStart = history.open.start;
-  // The median can be a half day; round outward so the window is never narrower than the rule.
   const usual = {
-    start: addDays(lastStart, Math.floor(center - spread)),
-    end: addDays(lastStart, Math.ceil(center + spread)),
+    start: addDays(lastStart, center - spread),
+    end: addDays(lastStart, center + spread),
   };
-  const daysLate = Math.max(diffDays(today, usual.end), 0);
-  if (daysLate === 0) {
-    return {
-      state: 'window',
-      window: usual,
-      usual,
-      confidence: confidenceFor(lengths),
-      cyclesCounted: lengths.length,
-      daysLate,
-    };
-  }
-
-  // Late: keep the same width, starting today. Her history no longer explains this cycle,
-  // so confidence drops to low until the next period is logged.
-  const width = diffDays(usual.end, usual.start);
-  return {
-    state: 'window',
-    window: { start: today, end: addDays(today, width) },
+  const fromCycles = confidenceFor(lengths);
+  const found = signWindow(history.open, counted, signs, today);
+  const sign = signDecides(found, fromCycles) ? found : null;
+  const expected = sign?.window ?? usual;
+  const daysLate = Math.max(diffDays(today, expected.end), 0);
+  const base = {
+    state: 'window' as const,
+    expected,
     usual,
-    confidence: 'low',
+    sign,
     cyclesCounted: lengths.length,
     daysLate,
   };
+  if (daysLate === 0) {
+    return { ...base, window: expected, confidence: sign?.confidence ?? fromCycles };
+  }
+
+  // Late: keep the same width, starting today. What the window was based on no longer explains
+  // this cycle, so confidence drops to low until the next period is logged.
+  const width = diffDays(expected.end, expected.start);
+  return { ...base, window: { start: today, end: addDays(today, width) }, confidence: 'low' };
 }

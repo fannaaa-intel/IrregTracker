@@ -3,7 +3,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { formatMonth } from '@/lib/date';
 import { fontFamily, radius, spacing, typography, useThemeColors } from '@/theme';
 
-import { fertileSegments, weekdayInitials, windowSegments, type MonthGrid } from '../logic';
+import {
+  fertileSegments,
+  laterSegments,
+  weekdayInitials,
+  windowSegments,
+  type MonthGrid,
+} from '../logic';
 import { CalendarDay, DAY_CIRCLE, DAY_TOP_PADDING } from './CalendarDay';
 import { CalendarHeader } from './CalendarHeader';
 
@@ -67,6 +73,22 @@ export function CalendarMonth({
               ]}
             />
           ))}
+          {/* Later periods: a thinner, dotted band, because they're rougher estimates. */}
+          {laterSegments(week).map(({ from, to }) => (
+            <View
+              key={`l${from}`}
+              pointerEvents="none"
+              style={[
+                styles.band,
+                styles.laterBand,
+                {
+                  borderColor: colors.blush,
+                  left: `${(from / 7) * 100}%`,
+                  width: `${((to - from + 1) / 7) * 100}%`,
+                },
+              ]}
+            />
+          ))}
           {/* DESIGN.md §4.5: dashed band joining the predicted days, drawn behind them. */}
           {windowSegments(week).map(({ from, to }) => (
             <View
@@ -117,6 +139,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderStyle: 'dashed',
     borderRadius: radius.pill,
+  },
+  laterBand: {
+    borderWidth: 1.5,
+    borderStyle: 'dotted',
   },
   fertileBand: {
     borderWidth: 0,

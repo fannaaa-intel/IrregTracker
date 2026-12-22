@@ -12,7 +12,7 @@ export const DEFAULT_CYCLE_REMINDERS: CycleReminderSettings = { enabled: true, d
 
 /** Heads-up this many days before the likely window opens. */
 export const HEADS_UP_DAYS = 2;
-/** Gentle check-ins this many days past the usual range ("1 day late", then 3 and 7). */
+/** Gentle check-ins this many days past the expected range ("1 day late", then 3 and 7). */
 export const LATE_CHECK_DAYS: readonly number[] = [1, 3, 7];
 const MORNING = 9;
 /** LH often shows better later in the day than in first-morning urine; strips suggest midday. */
@@ -116,17 +116,18 @@ function planWindow(
   fertile: FertileEstimate | null,
   locale?: string,
 ): void {
-  const { usual } = prediction;
+  const { expected, sign } = prediction;
+  const rangeName = sign === null ? 'usual range' : 'expected range';
   if (prediction.daysLate === 0) {
     plan.push({
       kind: 'period-soon',
-      date: addDays(usual.start, -HEADS_UP_DAYS),
+      date: addDays(expected.start, -HEADS_UP_DAYS),
       hour: MORNING,
-      body: `Your period may start between ${range(usual.start, usual.end, locale)}. It might help to keep supplies with you.`,
+      body: `Your period may start between ${range(expected.start, expected.end, locale)}. It might help to keep supplies with you.`,
     });
     plan.push({
       kind: 'period-check',
-      date: usual.start,
+      date: expected.start,
       hour: EVENING,
       body: 'Did your period start? Tap to log it, plus anything you feel, like cramps or bloating.',
     });
@@ -134,9 +135,9 @@ function planWindow(
   for (const days of LATE_CHECK_DAYS) {
     plan.push({
       kind: 'late-check',
-      date: addDays(usual.end, days),
+      date: addDays(expected.end, days),
       hour: MORNING,
-      body: `Your period is ${plural(days, 'day')} later than the usual range. Stress, travel and illness can shift timing. If it started, tap to log the first day.`,
+      body: `Your period is ${plural(days, 'day')} later than the ${rangeName}. Stress, travel and illness can shift timing. If it started, tap to log the first day.`,
     });
   }
   if (fertile !== null) {

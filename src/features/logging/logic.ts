@@ -25,6 +25,8 @@ export type DayCell = {
   isFuture: boolean;
   /** Inside the predicted window and not logged: drawn as the dashed band. */
   inWindow: boolean;
+  /** Inside a likely window for a later period: drawn as a thin dotted band. */
+  inLaterWindow?: boolean;
   selected: boolean;
   /** Estimate only: drawn as a soft solid band, ovulation days also get a flower mark. */
   fertility?: 'fertile' | 'ovulation' | null;
@@ -55,6 +57,7 @@ export function buildMonthGrid(
   {
     flows,
     window,
+    later = [],
     today,
     selected = new Set(),
     fertile = null,
@@ -63,6 +66,8 @@ export function buildMonthGrid(
   }: {
     flows: ReadonlyMap<LocalDate, Flow>;
     window: DateWindow | null;
+    /** Windows for the periods after the next one (features/prediction/outlook.ts). */
+    later?: readonly DateWindow[];
     today: LocalDate;
     selected?: ReadonlySet<LocalDate>;
     fertile?: FertileDays | null;
@@ -83,6 +88,7 @@ export function buildMonthGrid(
       isToday: date === today,
       isFuture: diffDays(date, today) > 0,
       inWindow: flow === null && isWithin(date, window),
+      inLaterWindow: flow === null && later.some((range) => isWithin(date, range)),
       selected: selected.has(date),
       // Never on logged period days: an estimate shouldn't sit on top of what she logged.
       fertility:
@@ -111,6 +117,11 @@ export function windowSegments(week: readonly (DayCell | null)[]): Segment[] {
   return segmentsWhere(week, (cell) => cell.inWindow);
 }
 
+/** Runs of days inside a later period's window in one week. */
+export function laterSegments(week: readonly (DayCell | null)[]): Segment[] {
+  return segmentsWhere(week, (cell) => cell.inLaterWindow === true);
+}
+
 /** Runs of consecutive possible fertile days (ovulation days included) in one week. */
 export function fertileSegments(week: readonly (DayCell | null)[]): Segment[] {
   return segmentsWhere(week, (cell) => cell.fertility != null);
@@ -137,6 +148,7 @@ export function dayLabel(cell: DayCell, locale?: string): string {
   if (cell.flow === 'spotting') parts.push('spotting');
   else if (cell.flow !== null) parts.push('period day', `${cell.flow} flow`);
   else if (cell.inWindow) parts.push('in the likely period window');
+  else if (cell.inLaterWindow === true) parts.push('in a later likely period window');
   if (cell.fertility === 'ovulation') parts.push('possible fertile day', 'likely ovulation');
   else if (cell.fertility === 'fertile') parts.push('possible fertile day');
   if (cell.hasSymptoms === true) parts.push('symptoms logged');

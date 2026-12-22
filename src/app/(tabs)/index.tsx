@@ -187,6 +187,8 @@ export default function HomeScreen() {
           <FadeIn index={5}>
             <PredictionCard
               prediction={overview.prediction}
+              later={overview.later}
+              record={overview.record}
               onLogMissedStart={() => router.navigate('/calendar')}
             />
           </FadeIn>

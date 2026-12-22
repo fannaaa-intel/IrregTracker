@@ -45,6 +45,16 @@ describe('ringModel', () => {
     expect(model?.window).toEqual({ from: 26 / 40, to: 30 / 40 });
   });
 
+  it('moves the arc with an ovulation test, but keeps "usually" from past cycles', () => {
+    const tests = [{ date: at(18), result: 'positive' as const }];
+    const prediction = predictNextPeriod(history, [], at(18), { tests, mucus: [] });
+    // Ovulation day 19 + 14 = day 33 (32 days after the start), ± 3.
+    expect(ringModel(open, prediction, at(18), 28)).toMatchObject({
+      window: { from: 29 / 35, to: 1 },
+      usual: { min: 26, max: 30 },
+    });
+  });
+
   it('while learning, uses the typical length if there is one, or no arc at all', () => {
     const learning = deriveCycles(onlyTwoCycles.days);
     const prediction = predictNextPeriod(learning, [], onlyTwoCycles.lastStart);

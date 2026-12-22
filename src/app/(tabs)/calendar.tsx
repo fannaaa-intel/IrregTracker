@@ -116,7 +116,7 @@ export default function CalendarScreen() {
         </Text>
       )}
       {backfill ? null : (
-        <CalendarKey showFertile={calendar.showFertile} />
+        <CalendarKey showFertile={calendar.showFertile} showLater={calendar.showLater} />
       )}
       {!backfill && calendar.report !== null ? <MonthReportCard report={calendar.report} /> : null}
     </TabScreen>

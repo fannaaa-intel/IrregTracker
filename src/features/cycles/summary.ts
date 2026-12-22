@@ -39,7 +39,7 @@ export type RingModel = {
   day: number;
   /** Fraction of the ring filled by the current cycle (0–1), or null while there's no scale yet. */
   progress: number | null;
-  /** The predicted window as ring fractions, or null while still learning. */
+  /** This cycle's expected window as ring fractions, or null while still learning. */
   window: { from: number; to: number } | null;
   /** "of usually 26–30": the window as cycle lengths in days. */
   usual: { min: number; max: number } | null;
@@ -59,15 +59,19 @@ export function ringModel(
   if (day === null) return null;
 
   if (prediction.state === 'window') {
-    // The usual range, not the moved-forward window: "of usually 26–34" stays true when late.
-    const from = diffDays(prediction.usual.start, open.start);
-    const to = diffDays(prediction.usual.end, open.start);
+    // The arc is this cycle's expected window, not the moved-forward one. The words stay with
+    // her past cycles, so "of usually 26–34" is true when late or when a body sign moved the arc.
+    const from = diffDays(prediction.expected.start, open.start);
+    const to = diffDays(prediction.expected.end, open.start);
     const total = Math.max(to, day);
     return {
       day,
       progress: Math.min(day / total, 1),
       window: { from: from / total, to: to / total },
-      usual: { min: from, max: to },
+      usual: {
+        min: diffDays(prediction.usual.start, open.start),
+        max: diffDays(prediction.usual.end, open.start),
+      },
     };
   }
 

@@ -45,3 +45,34 @@ export function stdev(values: readonly number[]): number {
   const squares = sorted.reduce((sum, value) => sum + (value - mean) ** 2, 0);
   return Math.sqrt(squares / (sorted.length - 1));
 }
+
+/**
+ * Quantile where some values count more than others: each value sits at the middle of its share
+ * of the total weight, with linear interpolation between neighbours. Outside the first and last
+ * middle it returns the smallest or largest value.
+ */
+export function weightedQuantile(
+  values: readonly number[],
+  weights: readonly number[],
+  q: number,
+): number {
+  if (values.length === 0 || values.length !== weights.length) {
+    throw new RangeError('Needs at least one value, and one weight per value.');
+  }
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  let before = 0;
+  const points = values
+    .map((value, i) => ({ value, weight: weights[i] }))
+    .sort((a, b) => a.value - b.value)
+    .map(({ value, weight }) => {
+      const at = (before + weight / 2) / total;
+      before += weight;
+      return { value, at };
+    });
+  const next = points.findIndex((point) => point.at >= q);
+  if (next === 0) return points[0].value;
+  if (next === -1) return points[points.length - 1].value;
+  const low = points[next - 1];
+  const high = points[next];
+  return low.value + ((high.value - low.value) * (q - low.at)) / (high.at - low.at);
+}

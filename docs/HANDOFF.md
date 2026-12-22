@@ -25,6 +25,17 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 10 (Dec 22, better predictions, OTA on runtime 1.2.0)
+
+- JS only: no migration, no new dependency, no app.json change.
+- Prediction (PLAN.md §6, HEALTH_RULES.md "Next period from a body sign"): `window.ts` (recent
+  cycles count more, window holds 80% of her cycles), `signs.ts` (positive LH test or passed
+  discharge peak moves this cycle's window), `outlook.ts` (2 later periods, look-back record).
+- `Prediction` now has `expected` (this cycle, before any late move) next to `usual` (past cycles
+  only, for the ring's "of usually"). Reminders and lateness follow `expected`.
+- Fixed a stale "today": screens use `useToday()` / `useHour()` (`lib/use-today.ts`), which update at
+  midnight and when the app returns. Don't call `todayLocal()` while rendering.
+
 ## Round 9 (Dec 15, modern UI pass, branch `modern-ui`, OTA on runtime 1.2.0)
 
 - JS only: no migration, no new dependency, no app.json change.

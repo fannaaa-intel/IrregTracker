@@ -15,13 +15,15 @@ const ICON = spacing.md + 2; // 14
 type Props = {
   /** Fertile days are on and shown for this cycle. */
   showFertile: boolean;
+  /** Windows for the periods after the next one are on the calendar. */
+  showLater?: boolean;
 };
 
 /**
  * "What the marks mean", in plain words, right under the calendar. Open by default so nothing is
  * a guess; she can hide it. Every estimate says it's an estimate.
  */
-export function CalendarKey({ showFertile }: Props) {
+export function CalendarKey({ showFertile, showLater = false }: Props) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(true);
 
@@ -65,8 +67,15 @@ export function CalendarKey({ showFertile }: Props) {
           {row(
             <View style={[styles.swatch, styles.dashed, { borderColor: colors.petal }]} />,
             'Likely next period',
-            'Your next period will probably start on one of these days. An estimate from your past cycles.',
+            'Your next period will probably start on one of these days. An estimate.',
           )}
+          {showLater
+            ? row(
+                <View style={[styles.swatch, styles.dotted, { borderColor: colors.petal }]} />,
+                'Later periods',
+                'Likely days for the periods after that. A rougher estimate that gets wider further ahead.',
+              )
+            : null}
           {showFertile
             ? row(
                 <View style={[styles.swatch, { backgroundColor: colors.fertile }]} />,
@@ -135,6 +144,10 @@ const styles = StyleSheet.create({
   dashed: {
     borderWidth: 1.5,
     borderStyle: 'dashed',
+  },
+  dotted: {
+    borderWidth: 1.5,
+    borderStyle: 'dotted',
   },
   outline: {
     borderWidth: 1.5,

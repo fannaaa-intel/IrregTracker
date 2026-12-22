@@ -34,6 +34,8 @@ Every threshold the app uses, with where it comes from. Code imports these value
 | `PERSONAL_LUTEAL_CYCLES` | 2 cycles | Her own luteal phase is used once this many cycles had a positive LH test | Product decision |
 | `MUCUS_OVULATION_AROUND_PEAK` | 2 days | Ovulation is likely within 2 days of the peak (last egg-white or watery) day | Hilgers 1978 (peak symptom vs ovulation) |
 | `MUCUS_FERTILE_AFTER_PEAK` | 3 days | Fertile days continue until 3 days after the peak day | Billings Ovulation Method ("peak + 3") |
+| `LH_NEXT_PERIOD_WITHIN` | 3 days | After a positive LH test, the next period likely starts within 3 days of ovulation + her luteal phase | Lenton 1984 (SD 1.41 days); Henry 2024 (small variation within one person) |
+| `MUCUS_NEXT_PERIOD_WITHIN` | 4 days | The same from the last fertile-type discharge day | As above, plus Hilgers 1978 (peak vs ovulation) |
 | `LH_TEST_START` | 17 days | Start LH tests on cycle day (shortest cycle − 17) | Clearblue / test-strip guidance (about 17 days before the next period) |
 | `LH_TEST_MAX_DAYS` | 14 days | Testing reminders cover at most 14 days per cycle | Product decision |
 
@@ -116,9 +118,26 @@ calendar math from her own cycles.
 - Still never contraception, never a single day, never "safe days"; switching fertile days off
   in Settings hides all of it, including test reminders.
 
+## Next period from a body sign (Dec 22, 2026)
+
+Past cycle lengths can't see a late ovulation; a body sign can. Most of the variation in cycle
+length comes before ovulation (Fehring 2006), and the time from ovulation to the next period is
+steadier. So the next-period window (`features/prediction/signs.ts`) follows this cycle's sign:
+
+- **Positive LH test on day P:** ovulation is taken as P + 1, and the window is ovulation + her
+  luteal phase (her own once known, else `TYPICAL_LUTEAL`) ± `LH_NEXT_PERIOD_WITHIN` (3) days.
+  Confidence is high with her own luteal phase, medium with the typical one. Always used.
+- **Fertile-type discharge:** last fertile-type day + luteal phase ± `MUCUS_NEXT_PERIOD_WITHIN` (4),
+  only once more than `MUCUS_FERTILE_AFTER_PEAK` (3) days have passed since (until then the peak can
+  still move), and only when it's at least as sure as the window from her past cycles.
+- Large app data shows luteal phases from about 7 to 17 days (Bull 2019, mean 12.4), so this stays
+  a window with a confidence level, never a date.
+- Not used with hormonal birth control or cycle-changing medicine, and still needs
+  `MIN_CYCLES_FOR_PREDICTION` complete cycles. "Late" then counts from the end of this window.
+
 ## Late period
 
-When today is past the end of the usual window and no period is logged, the window moves
+When today is past the end of the expected window (the usual one, unless a body sign moved it) and no period is logged, the window moves
 forward to start today (same width) and confidence drops to low, as Clue and Fitbit do. The
 card says how many days later than the usual range it is and asks her to log the first day if it
 already started. The 90-day doctor note still applies.
@@ -154,6 +173,9 @@ doctor can help (ACOG). No judgement words, no exclamation marks.
 - Cleveland Clinic, *Rhythm method*: https://my.clevelandclinic.org/health/articles/17900-rhythm-method
 - Family Planning Handbook, *Calendar-based methods*: https://fphandbook.org/node/2629
 - Lenton, Landgren, Sexton, *Normal variation in the length of the luteal phase of the menstrual cycle*, BJOG 1984: https://pubmed.ncbi.nlm.nih.gov/6743605/
+- Fehring, Schneider, Raviele, *Variability in the phases of the menstrual cycle*, JOGNN 2006: https://pubmed.ncbi.nlm.nih.gov/16700687/
+- Henry et al., within-person follicular and luteal phase variation, Human Reproduction 2024: https://academic.oup.com/humrep/article/39/11/2565/7775370
+- Bull et al., *Real-world menstrual cycle characteristics of more than 600,000 menstrual cycles*, npj Digital Medicine 2019: https://pubmed.ncbi.nlm.nih.gov/31482137/
 - Hilgers, Abraham, Cavanagh, *Natural family planning I. The peak symptom and estimated time of ovulation*, Obstet Gynecol 1978: https://pubmed.ncbi.nlm.nih.gov/662229/
 - Billings Ovulation Method, *The Peak and the rules*: https://billings.life/en/
 - Wilcox, Weinberg, Baird, *Timing of sexual intercourse in relation to ovulation*, NEJM 1995: https://www.nejm.org/doi/full/10.1056/NEJM199512073332301

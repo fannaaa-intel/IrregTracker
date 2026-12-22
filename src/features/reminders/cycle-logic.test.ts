@@ -80,6 +80,25 @@ describe('planCycleReminders', () => {
   });
 });
 
+describe('with a positive ovulation test', () => {
+  it('plans around the window from the test and says "expected range"', () => {
+    const test = addDays(regular.lastStart, 18); // later than usual
+    const tests = [{ date: test, result: 'positive' as const }];
+    const { prediction } = buildOverview(
+      { days: regular.days, tags: [], confirmed: [], tests },
+      test,
+    );
+    if (prediction.state !== 'window') throw new Error('expected a window');
+    const reminders = planCycleReminders({ prediction, fertile: null }, ON, at(test), 'en-US');
+    expect(reminders.map((r) => [r.kind, r.date])).toEqual([
+      ['period-soon', addDays(prediction.expected.start, -2)],
+      ['period-check', prediction.expected.start],
+      ...[1, 3, 7].map((d) => ['late-check', addDays(prediction.expected.end, d)]),
+    ]);
+    expect(reminders[2].body).toContain('later than the expected range');
+  });
+});
+
 describe('normalizeCycleReminders', () => {
   it('defaults to on with neutral text', () => {
     expect(normalizeCycleReminders(null)).toEqual({ enabled: true, details: false });
