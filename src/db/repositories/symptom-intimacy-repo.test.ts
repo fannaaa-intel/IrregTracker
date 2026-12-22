@@ -36,6 +36,13 @@ describeSql('symptomRepo', () => {
     expect(await symptomRepo.listAll(db)).toEqual([{ date: '2026-03-04', type: 'headache' }]);
   });
 
+  it('toggles one symptom and leaves the rest of the day alone', async () => {
+    await symptomRepo.setForDate(db, '2026-03-04', ['cramps']);
+    await symptomRepo.toggle(db, '2026-03-04', 'acne');
+    await symptomRepo.toggle(db, '2026-03-04', 'cramps');
+    expect(await symptomRepo.listAll(db)).toEqual([{ date: '2026-03-04', type: 'acne' }]);
+  });
+
   it('skips symptom types this version does not know', async () => {
     await db.runAsync("INSERT INTO symptom (date, type) VALUES ('2026-03-04', 'from-the-future');");
     expect(await symptomRepo.listAll(db)).toEqual([]);

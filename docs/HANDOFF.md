@@ -33,6 +33,9 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
   Anything that schedules or cancels notifications must go through `inOrder`.
 - Tags follow their cycle when its first day is corrected (`cycles/tag-follow.ts`, up to 7 days).
   `overview.tags` has `storedAs`, the date the tag is saved under; remove tags by that date.
+- Symptom chips save one symptom at a time (`symptomRepo.toggle`), so quick taps never undo each
+  other. Don't save a whole day's list from what the screen last showed.
+- Restore: "Choose a different file" waits while a backup opens and clears the old passphrase.
 - Home's next-period card names symptoms from her own patterns from 7 days before the window.
 
 ## Round 10 (Dec 22, better predictions, OTA on runtime 1.2.0)

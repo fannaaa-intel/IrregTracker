@@ -14,6 +14,21 @@ export const symptomRepo = {
     return rows.flatMap((row) => (isSymptom(row.type) ? [{ date: row.date, type: row.type }] : []));
   },
 
+  /**
+   * Adds one symptom to `date`, or removes it if it's there. It looks at what's saved, not at what
+   * the screen last showed, so quick taps on several symptoms never undo each other.
+   */
+  async toggle(db: Db, date: LocalDate, type: Symptom): Promise<void> {
+    await runInTransaction(db, async (txn) => {
+      const removed = await txn.runAsync('DELETE FROM symptom WHERE date = ? AND type = ?;', [
+        date,
+        type,
+      ]);
+      if (removed.changes > 0) return;
+      await txn.runAsync('INSERT INTO symptom (date, type) VALUES (?, ?);', [date, type]);
+    });
+  },
+
   /** Replaces the symptoms logged on `date` with exactly `types` (empty clears the day). */
   async setForDate(db: Db, date: LocalDate, types: readonly Symptom[]): Promise<void> {
     await runInTransaction(db, async (txn) => {

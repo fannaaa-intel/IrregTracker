@@ -2,7 +2,7 @@ import { useDb } from '../../db/DatabaseProvider';
 import { notifyDbChange, useLiveQuery } from '../../db/live-query';
 import { symptomRepo, type SymptomEntry } from '../../db/repositories/symptom-repo';
 import type { LocalDate } from '../../lib/date';
-import { toggleSymptom, type Symptom } from './logic';
+import type { Symptom } from './logic';
 
 /** Every logged symptom, kept up to date after each write. */
 export function useSymptomEntries(): SymptomEntry[] | undefined {
@@ -18,8 +18,7 @@ export function useDaySymptoms(date: LocalDate) {
   return {
     symptoms,
     toggle: async (symptom: Symptom) => {
-      if (symptoms === undefined) return;
-      await symptomRepo.setForDate(db, date, toggleSymptom(symptoms, symptom));
+      await symptomRepo.toggle(db, date, symptom);
       notifyDbChange();
     },
   };
