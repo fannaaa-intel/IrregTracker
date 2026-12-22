@@ -34,7 +34,8 @@ import { RingScene } from '@/features/seasonal/components/RingScene';
 import { TitleMark } from '@/features/seasonal/components/TitleMark';
 import { holidayGreeting } from '@/features/seasonal/logic';
 import { useHolidayLook } from '@/features/seasonal/store';
-import { format, localHour, todayLocal } from '@/lib/date';
+import { format } from '@/lib/date';
+import { useHour, useToday } from '@/lib/use-today';
 import { spacing, typography, useThemeColors } from '@/theme';
 
 // Home, simplified: week strip → ring → one big log button → at most one card (check-in, else
@@ -43,7 +44,8 @@ import { spacing, typography, useThemeColors } from '@/theme';
 export default function HomeScreen() {
   const colors = useThemeColors();
   const router = useRouter();
-  const today = todayLocal();
+  const today = useToday();
+  const hello = greetingFor(useHour());
   const overview = useCycleOverview(today);
   const { flag, dismiss } = useFlagCard(overview, today);
   const { checkIn, answer, tag } = useCheckIn(overview, today);
@@ -93,7 +95,7 @@ export default function HomeScreen() {
 
   return (
     <TabScreen
-      title={greetingFor(localHour())}
+      title={hello}
       contentStyle={styles.content}
       backdrop={
         <>
@@ -111,7 +113,7 @@ export default function HomeScreen() {
             accessibilityRole="header"
             style={[typography.largeTitle, styles.greeting, { color: colors.text }]}
           >
-            {greetingFor(localHour())}
+            {hello}
           </Text>
           <TitleMark size={spacing.xl} />
         </View>

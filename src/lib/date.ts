@@ -86,6 +86,13 @@ export function nowMs(): number {
   return Date.now();
 }
 
+/** Milliseconds until the phone's clock reaches the next full hour (1 at least). */
+export function msUntilNextHour(now: Date = new Date()): number {
+  const next = new Date(now);
+  next.setHours(now.getHours() + 1, 0, 0, 0);
+  return Math.max(next.getTime() - now.getTime(), 1);
+}
+
 /** Today's date plus the wall-clock hour and minute, for scheduling local reminders. */
 export function localClock(now: Date = new Date()): {
   date: LocalDate;

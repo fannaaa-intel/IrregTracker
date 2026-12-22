@@ -20,7 +20,7 @@ import { PatternsCard } from '@/features/insights/components/PatternsCard';
 import { symptomPatterns } from '@/features/insights/logic';
 import { DoctorSummaryLink } from '@/features/reports/components/DoctorSummaryLink';
 import { useSymptomEntries } from '@/features/symptoms/hooks';
-import { todayLocal } from '@/lib/date';
+import { useToday } from '@/lib/use-today';
 import { spacing, typography, useThemeColors } from '@/theme';
 
 // History, top to bottom: overview tiles → cycle lengths chart → doctor summary → patterns →
@@ -28,7 +28,7 @@ import { spacing, typography, useThemeColors } from '@/theme';
 export default function HistoryScreen() {
   const colors = useThemeColors();
   const router = useRouter();
-  const overview = useCycleOverview(todayLocal());
+  const overview = useCycleOverview(useToday());
   const symptoms = useSymptomEntries();
   const feelings = useFeelings();
 

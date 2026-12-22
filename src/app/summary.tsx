@@ -7,14 +7,15 @@ import { IconButton } from '@/components/IconButton';
 import { DoctorCycles } from '@/features/reports/components/DoctorCycles';
 import { DoctorNotes } from '@/features/reports/components/DoctorNotes';
 import { useDoctorSummary } from '@/features/reports/hooks';
-import { format, todayLocal } from '@/lib/date';
+import { format } from '@/lib/date';
+import { useToday } from '@/lib/use-today';
 import { spacing, typography, useThemeColors } from '@/theme';
 
 /** "Summary for a doctor": an on-screen page to show at an appointment. Nothing is exported. */
 export default function DoctorSummaryScreen() {
   const colors = useThemeColors();
   const router = useRouter();
-  const today = todayLocal();
+  const today = useToday();
   const summary = useDoctorSummary(today);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/history'));
 

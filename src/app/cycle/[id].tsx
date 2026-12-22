@@ -4,14 +4,14 @@ import { StyleSheet } from 'react-native';
 import { StackScreen } from '@/components/StackScreen';
 import { CycleDetail } from '@/features/cycles/components/CycleDetail';
 import { useCycleActions, useCycleOverview } from '@/features/cycles/hooks';
-import { todayLocal } from '@/lib/date';
+import { useToday } from '@/lib/use-today';
 import { spacing } from '@/theme';
 
 /** Cycle detail + tagging (PLAN.md §7). `id` is the cycle's start date. */
 export default function CycleDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const overview = useCycleOverview(todayLocal());
+  const overview = useCycleOverview(useToday());
   const actions = useCycleActions();
 
   if (overview === undefined) return null;

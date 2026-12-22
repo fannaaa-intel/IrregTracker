@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { todayLocal } from '../../../lib/date';
+import { useToday } from '../../../lib/use-today';
 import { lastBackupText } from '../../backup/reminder';
 import { useBackupReminder } from '../../backup/reminder-hooks';
 import { useAppLockSetting } from '../../lock/hooks';
@@ -30,7 +30,7 @@ export function AppLockSection() {
 
 export function YourDataSection() {
   const router = useRouter();
-  const today = todayLocal();
+  const today = useToday();
   const { lastBackup } = useBackupReminder(today);
 
   const confirmDelete = () =>

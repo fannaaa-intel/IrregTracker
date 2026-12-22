@@ -15,13 +15,15 @@ import { dayContext } from '@/features/logging/logic';
 import { useDayNote } from '@/features/notes/hooks';
 import { useDayFlow, useLogging } from '@/features/logging/hooks';
 import { useDaySymptoms } from '@/features/symptoms/hooks';
-import { diffDays, isLocalDate, todayLocal } from '@/lib/date';
+import { diffDays, isLocalDate } from '@/lib/date';
+import { useToday } from '@/lib/use-today';
 import { spacing } from '@/theme';
 
 /** Day editor modal (PLAN.md §7). Opened from the calendar with a 'YYYY-MM-DD' date. */
 export default function DayEditorScreen() {
   const { date } = useLocalSearchParams<{ date: string }>();
-  const valid = typeof date === 'string' && isLocalDate(date) && diffDays(date, todayLocal()) <= 0;
+  const today = useToday();
+  const valid = typeof date === 'string' && isLocalDate(date) && diffDays(date, today) <= 0;
 
   // Only past and present days can be logged; anything else goes back to the calendar.
   if (!valid) return <Redirect href="/calendar" />;
@@ -38,7 +40,7 @@ function DayEditorForDate({ date }: { date: string }) {
   const dayFeeling = useDayFeeling(date);
   const test = useDayOvulationTest(date);
   const mucus = useDayMucus(date);
-  const overview = useCycleOverview(todayLocal());
+  const overview = useCycleOverview(useToday());
   const fertileOn = useFertileDaysOn() === true;
 
   const [savedVersion, setSavedVersion] = useState(0);

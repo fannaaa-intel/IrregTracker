@@ -15,13 +15,13 @@ import { MultiDayBar } from '@/features/logging/components/MultiDayBar';
 import { useCalendar } from '@/features/logging/hooks';
 import { useMultiLog } from '@/features/logging/multi-hooks';
 import { MonthReportCard } from '@/features/reports/components/MonthReportCard';
-import { todayLocal } from '@/lib/date';
+import { useToday } from '@/lib/use-today';
 import { spacing, typography, useThemeColors } from '@/theme';
 
 export default function CalendarScreen() {
   const colors = useThemeColors();
   const router = useRouter();
-  const calendar = useCalendar(todayLocal());
+  const calendar = useCalendar(useToday());
   const multi = useMultiLog();
   const backfill = calendar.mode === 'backfill';
   // Onboarding opens the calendar with ?backfill=1 to start straight in multi-select mode,
@@ -115,7 +115,9 @@ export default function CalendarScreen() {
           Swipe to change month. Tap any past day to log your period, how you feel, sex or a note.
         </Text>
       )}
-      {backfill ? null : <CalendarKey showFertile={calendar.showFertile} />}
+      {backfill ? null : (
+        <CalendarKey showFertile={calendar.showFertile} />
+      )}
       {!backfill && calendar.report !== null ? <MonthReportCard report={calendar.report} /> : null}
     </TabScreen>
   );
