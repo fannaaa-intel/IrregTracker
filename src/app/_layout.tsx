@@ -19,6 +19,7 @@ import { OpeningOverlay } from '@/features/opening/components/OpeningOverlay';
 import { loadHolidayLook } from '@/features/seasonal/store';
 import { CycleRemindersSync } from '@/features/reminders/components/CycleRemindersSync';
 import { KindNotesSync } from '@/features/reminders/components/KindNotesSync';
+import { ReminderTaps } from '@/features/reminders/components/ReminderTaps';
 import { UpdateBanner } from '@/features/updates/components/UpdateBanner';
 import { UpdateRow } from '@/features/updates/components/UpdateRow';
 import { useAutoUpdateCheck, useRecoveryUpdateCheck } from '@/features/updates/hooks';
@@ -101,6 +102,7 @@ export default function RootLayout() {
             </Stack>
             <UpdateBanner />
           </AppLockGate>
+          <ReminderTaps />
           <KindNotesSync />
           <CycleRemindersSync />
         </DatabaseProvider>

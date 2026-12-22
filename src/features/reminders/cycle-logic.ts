@@ -46,6 +46,27 @@ export function isCycleReminderId(id: string): boolean {
   return id.startsWith(ID_PREFIX);
 }
 
+export type TapTarget = 'log-today' | 'calendar' | 'home';
+
+const TAP_TARGETS: Record<CycleReminderKind, TapTarget> = {
+  'period-check': 'log-today',
+  'period-end-check': 'log-today',
+  'test-day': 'log-today',
+  // "If it started, log the first day": that day may be in the past, so she picks it.
+  'late-check': 'calendar',
+  'period-soon': 'home',
+  'fertile-soon': 'home',
+};
+
+/** Where tapping a reminder should go, from its id; null for anything else (kind notes). */
+export function tapTarget(id: string): TapTarget | null {
+  if (!isCycleReminderId(id)) return null;
+  const rest = id.slice(ID_PREFIX.length);
+  const kinds = Object.keys(TAP_TARGETS) as CycleReminderKind[];
+  const kind = kinds.find((k) => rest.startsWith(`${k}-`));
+  return kind === undefined ? null : TAP_TARGETS[kind];
+}
+
 function isAfter(date: LocalDate, hour: number, now: Clock): boolean {
   const days = diffDays(date, now.date);
   return days > 0 || (days === 0 && hour * 60 > now.hour * 60 + now.minute);

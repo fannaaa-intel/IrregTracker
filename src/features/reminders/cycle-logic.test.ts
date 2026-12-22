@@ -7,6 +7,7 @@ import {
   NEUTRAL_BODY,
   normalizeCycleReminders,
   planCycleReminders,
+  tapTarget,
 } from './cycle-logic';
 
 const ON = { enabled: true, details: true };
@@ -96,6 +97,25 @@ describe('with a positive ovulation test', () => {
       ...[1, 3, 7].map((d) => ['late-check', addDays(prediction.expected.end, d)]),
     ]);
     expect(reminders[2].body).toContain('later than the expected range');
+  });
+});
+
+describe('tapTarget', () => {
+  it('sends every planned reminder somewhere useful', () => {
+    const targets = plan(regular.lastStart).map((r) => [r.kind, tapTarget(r.id)]);
+    expect(Object.fromEntries(targets)).toEqual({
+      'fertile-soon': 'home',
+      'period-soon': 'home',
+      'period-check': 'log-today',
+      'late-check': 'calendar',
+    });
+    expect(tapTarget('cycle-reminder-period-end-check-2026-03-01')).toBe('log-today');
+    expect(tapTarget('cycle-reminder-test-day-2026-03-01')).toBe('log-today');
+  });
+
+  it('ignores kind notes and unknown ids', () => {
+    expect(tapTarget('kind-note-2026-03-01')).toBeNull();
+    expect(tapTarget('cycle-reminder-something-2026-03-01')).toBeNull();
   });
 });
 
