@@ -130,7 +130,16 @@ export function BackupRestore({ onPickFile, onOpen, onRestore, onDone }: Props) 
           })
         }
       />
-      <Button variant="quiet" label="Choose a different file" onPress={() => setFileText(null)} />
+      <Button
+        variant="quiet"
+        label="Choose a different file"
+        disabled={busy}
+        onPress={() => {
+          setFileText(null);
+          setPassphrase('');
+          setError(null);
+        }}
+      />
     </View>
   );
 }

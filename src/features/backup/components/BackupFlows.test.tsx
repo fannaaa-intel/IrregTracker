@@ -79,5 +79,28 @@ describe('BackupRestore', () => {
     await fireEvent.press(screen.getByText('Open backup'));
     expect(await screen.findByText(/doesn't open this backup/)).toBeTruthy();
     expect(screen.getByText('Open backup')).toBeTruthy();
+
+    // Another file starts fresh: the old message and passphrase don't carry over.
+    await fireEvent.press(screen.getByText('Choose a different file'));
+    expect(screen.queryByText(/doesn't open this backup/)).toBeNull();
+    await fireEvent.press(screen.getByText('Choose backup file'));
+    expect((await screen.findByLabelText('Backup passphrase')).props.value).toBe('');
+  });
+
+  it("can't switch files while one is still opening", async () => {
+    await render(
+      <BackupRestore
+        onPickFile={jest.fn().mockResolvedValue('file text')}
+        onOpen={() => new Promise(() => undefined)}
+        onRestore={jest.fn()}
+        onDone={jest.fn()}
+      />,
+    );
+    await fireEvent.press(screen.getByText('Choose backup file'));
+    await fireEvent.changeText(await screen.findByLabelText('Backup passphrase'), 'long enough');
+    await fireEvent.press(screen.getByText('Open backup'));
+    expect(screen.getByLabelText('Choose a different file').props.accessibilityState).toMatchObject(
+      { disabled: true },
+    );
   });
 });
