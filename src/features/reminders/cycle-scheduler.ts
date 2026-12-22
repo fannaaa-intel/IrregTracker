@@ -12,6 +12,7 @@ import { atLocalTime, localClock } from '../../lib/date';
 import { periodEndReminder } from '../checkins/logic';
 import { loadCycleOverview } from '../cycles/load';
 import { isCycleReminderId, normalizeCycleReminders, planCycleReminders } from './cycle-logic';
+import { inOrder } from './queue';
 import { configureNotifications, notificationsAllowed } from './scheduler';
 
 const CHANNEL_ID = 'cycle-reminders';
@@ -28,8 +29,7 @@ async function ensureChannel(): Promise<void> {
   });
 }
 
-/** Removes every scheduled cycle reminder (also used by "Delete all data"). */
-export async function cancelCycleReminders(): Promise<void> {
+async function cancelScheduled(): Promise<void> {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
@@ -38,10 +38,19 @@ export async function cancelCycleReminders(): Promise<void> {
   );
 }
 
+/** Removes every scheduled cycle reminder (also used by "Delete all data"). */
+export function cancelCycleReminders(): Promise<void> {
+  return inOrder(cancelScheduled);
+}
+
 /** Replaces the scheduled cycle reminders with a fresh plan from the latest data. */
-export async function syncCycleReminders(db: Db): Promise<void> {
+export function syncCycleReminders(db: Db): Promise<void> {
+  return inOrder(() => replaceScheduled(db));
+}
+
+async function replaceScheduled(db: Db): Promise<void> {
   await ensureChannel();
-  await cancelCycleReminders();
+  await cancelScheduled();
   const settings = normalizeCycleReminders(await settingRepo.getCycleReminders(db));
   if (!settings.enabled || !(await notificationsAllowed())) return;
 

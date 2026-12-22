@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 import { atLocalTime, localClock } from '../../lib/date';
 import { isKindNoteId, planKindNotes, type KindNoteSettings } from './logic';
 import { KIND_NOTE_TITLE } from './phrases';
+import { inOrder } from './queue';
 
 const CHANNEL_ID = 'kind-notes';
 let configured = false;
@@ -47,8 +48,7 @@ export async function requestNotifications(): Promise<boolean> {
   return granted;
 }
 
-/** Removes every scheduled kind note (also used by "Delete all data" in M6). */
-export async function cancelKindNotes(): Promise<void> {
+async function cancelScheduled(): Promise<void> {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
@@ -57,10 +57,19 @@ export async function cancelKindNotes(): Promise<void> {
   );
 }
 
+/** Removes every scheduled kind note (also used by "Delete all data" in M6). */
+export function cancelKindNotes(): Promise<void> {
+  return inOrder(cancelScheduled);
+}
+
 /** Replaces the scheduled kind notes with a fresh plan from now (off = just clears them). */
-export async function syncKindNotes(settings: KindNoteSettings): Promise<void> {
+export function syncKindNotes(settings: KindNoteSettings): Promise<void> {
+  return inOrder(() => replaceScheduled(settings));
+}
+
+async function replaceScheduled(settings: KindNoteSettings): Promise<void> {
   await configureNotifications();
-  await cancelKindNotes();
+  await cancelScheduled();
   if (!settings.enabled || !(await notificationsAllowed())) return;
   const plan = planKindNotes(settings, localClock());
   for (const note of plan) {
