@@ -22,33 +22,39 @@ const { MARK_DROPS, MARK_SIZE } = await import(
 );
 const { lightColors } = await import(pathToFileURL(path.join(root, 'src/theme/tokens.ts')).href);
 
-const mark = (color) =>
+const mark = (colorOf) =>
   MARK_DROPS.map(
-    (drop) =>
-      `<path d="${drop.path}" fill="${color ?? drop.color}" ` +
+    (drop, i) =>
+      `<path d="${drop.path}" fill="${colorOf(drop, i)}" ` +
       `transform="rotate(${drop.angle} ${MARK_SIZE / 2} ${MARK_SIZE / 2})"/>`,
   ).join('');
 
 /** The mark's square scaled to `share` of the picture and centred on it. */
-const centred = (share, color) => {
+const centred = (share, colorOf) => {
   const inset = (MARK_SIZE * (1 - share)) / 2;
-  return `<g transform="translate(${inset} ${inset}) scale(${share})">${mark(color)}</g>`;
+  return `<g transform="translate(${inset} ${inset}) scale(${share})">${mark(colorOf)}</g>`;
 };
 
+// The splash keeps the mark's own pinks, to match the opening's first frame. The icons are bolder,
+// pale drops on rose, so they stand out on any wallpaper at home-screen size.
+const own = (drop) => drop.color;
+const plain = () => 'white';
+const pale = (_, i) =>
+  `color-mix(in srgb, white ${(100 * i) / (MARK_DROPS.length - 1)}%, ${lightColors.blush})`;
 const background =
-  `<defs><radialGradient id="glow" cx="0.5" cy="0.42" r="0.75">` +
-  `<stop offset="0" stop-color="${lightColors.surface}"/>` +
-  `<stop offset="1" stop-color="${lightColors.surfaceTint}"/></radialGradient></defs>` +
-  `<rect width="${MARK_SIZE}" height="${MARK_SIZE}" fill="url(#glow)"/>`;
+  `<defs><linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">` +
+  `<stop offset="0" stop-color="${lightColors.petal}"/>` +
+  `<stop offset="1" stop-color="${lightColors.primaryDeep}"/></linearGradient></defs>` +
+  `<rect width="${MARK_SIZE}" height="${MARK_SIZE}" fill="url(#rose)"/>`;
 
 // Android crops adaptive icons to a circle or squircle: the mark stays inside the safe middle.
 const ADAPTIVE = 0.66;
 const pictures = [
-  ['assets/images/splash-icon.png', 512, centred(1)],
-  ['assets/images/icon.png', 1024, background + centred(0.88)],
+  ['assets/images/splash-icon.png', 512, centred(1, own)],
+  ['assets/images/icon.png', 1024, background + centred(0.88, pale)],
   ['assets/images/android-icon-background.png', 1024, background],
-  ['assets/images/android-icon-foreground.png', 1024, centred(ADAPTIVE)],
-  ['assets/images/android-icon-monochrome.png', 1024, centred(ADAPTIVE, 'white')],
+  ['assets/images/android-icon-foreground.png', 1024, centred(ADAPTIVE, pale)],
+  ['assets/images/android-icon-monochrome.png', 1024, centred(ADAPTIVE, plain)],
 ];
 
 const work = mkdtempSync(path.join(tmpdir(), 'brand-'));

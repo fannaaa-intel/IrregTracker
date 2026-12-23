@@ -38,6 +38,7 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
   completes "Featuring …", max 80 characters, no health words (lock screen). Posted
   when an update has downloaded. Tapping it restarts into the new version. It can't appear while
   the app hasn't been opened: checks still only run while it's open (CLAUDE.md §1.1).
+- That APK is versionCode 6, still `version` 1.2.0, so it installs over hers and keeps getting updates.
 - Not yet seen on a phone: the animation's smoothness, the note and its tap.
 
 ## Round 11 (Dec 22, reminders and tags, JS only, runtime 1.2.0)

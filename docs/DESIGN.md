@@ -105,7 +105,7 @@ Use these sparingly. One or two per screen is enough.
 
 13. **Log several days** (Calendar, Nov 19, 2026): "Log several days" selects days, then a bottom bar asks what to add: Period (flow), Symptoms (added to what's there, nothing removed) or Discharge. One save, one transaction, then a dark `UndoBar` ("Added cramps to 3 days." · Undo) for 7 s. Tall pickers scroll inside the bar so the calendar stays visible.
 
-14. **The mark** (owner, Dec 23, 2026): seven drops chasing each other round a ring, each fuller than the last, for the days of a cycle building up. It replaces the calendar logo. Drawn from numbers in `features/opening/mark.ts`, soft pink to `primary`, the same colors in every theme. The splash image and icons are rendered from it with `node scripts/render-brand.mjs`; never edit those PNGs by hand.
+14. **The mark** (owner, Dec 23, 2026): seven drops chasing each other round a ring, each fuller than the last, for the days of a cycle building up. It replaces the calendar logo. Drawn from numbers in `features/opening/mark.ts`, soft pink to `primary`, the same colors in every theme. App icons use pale drops on a rose gradient, so they stand out on any wallpaper. The splash image and icons are rendered from it with `node scripts/render-brand.mjs`; never edit those PNGs by hand.
 
 Avoid: cartoon characters, glitter, gradients across whole screens, busy flower patterns, and stock "feminine" clip-art. The UW study found users disliked pink, flowery *wallpaper*; we keep pink and the small ornaments as *accents*.
 
