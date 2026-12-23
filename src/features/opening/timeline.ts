@@ -1,66 +1,53 @@
 // The opening animation's timing (pure, so DESIGN.md §6 limits are tested). Every single motion is
-// 250 ms or less; they overlap so the whole thing feels like one soft breath (about 1.3 s).
-// Starts from the exact native splash frame (logo tile, 160 dp, centred), then:
-//   bloom  – two blush blobs grow softly in the corners
-//   ring   – the cycle ring from Home draws around the logo (track, petal arc, blush window)
-//   name   – the app name and a one-line promise rise under the logo
-//   exit   – everything fades while the logo eases up very slightly, revealing the app
-import { motion } from '../../theme';
-
-export type Step = { delay: number; duration: number };
-
-export type OpeningTimeline = {
-  /** Hold the splash frame while the app's first render settles, so nothing stutters. */
-  hold: number;
-  bloom: Step;
-  ring: Step;
-  window: Step;
-  name: Step;
-  tagline: Step;
-  exit: Step;
-  /** When the overlay is gone and can be removed. */
-  total: number;
-};
-
-const NONE: Step = { delay: 0, duration: 0 };
-
-export function openingTimeline(reduceMotion: boolean): OpeningTimeline {
-  if (reduceMotion) {
-    // No movement at all: just a short cross-fade from the splash to the app.
-    const exit = { delay: 0, duration: motion.press };
-    return {
-      hold: 0,
-      bloom: NONE,
-      ring: NONE,
-      window: NONE,
-      name: NONE,
-      tagline: NONE,
-      exit,
-      total: exit.duration,
-    };
-  }
-  const bloom = { delay: 0, duration: motion.sheet };
-  const ring = { delay: 60, duration: motion.sheet };
-  const window = { delay: 260, duration: 200 };
-  const name = { delay: 220, duration: motion.sheet };
-  const tagline = { delay: 300, duration: motion.sheet };
-  // A short, still moment with everything in place before the app appears.
-  const exit = { delay: tagline.delay + tagline.duration + 260, duration: motion.sheet };
-  const hold = 100;
-  return {
-    hold,
-    bloom,
-    ring,
-    window,
-    name,
-    tagline,
-    exit,
-    total: hold + exit.delay + exit.duration,
-  };
-}
-
-/** The splash image size in app.json (`expo-splash-screen` imageWidth), so the hand-off is seamless. */
-export const SPLASH_IMAGE_SIZE = 160;
+// 250 ms or less; they overlap, so the whole thing plays as one short scene (under 2 s).
+// Starts from the exact native splash frame (the mark, 160 dp, centred), then:
+//   gather – the ring's drops swirl into the middle and become one drop
+//   lift   – that drop hops up
+//   fall   – and falls back
+//   land   – it splashes: ripples spread, droplets fly out, soft blobs bloom in the corners
+//   drops  – the ring grows back out of the splash, drop by drop, small to full
+//   settle – the finished ring gives one small bounce
+//   name   – the app name rises letter by letter, then the promise under it
+//   exit   – you pass through the ring into the app
+import { motion } from '../../theme/tokens';
+import { MARK_DROPS } from './mark';
+import type { Step } from './track';
 
 export const OPENING_NAME = 'Cycle Tracker';
 export const OPENING_TAGLINE = 'A calm place for your cycle';
+
+const LAND_AT = 480;
+const DROP_GAP = 70;
+const LETTER_GAP = 22;
+
+const step = (delay: number, duration: number = motion.sheet): Step => ({ delay, duration });
+
+const drops = MARK_DROPS.map((_, i) => step(LAND_AT + 20 + i * DROP_GAP));
+const ringDone = LAND_AT + 20 + (MARK_DROPS.length - 1) * DROP_GAP + motion.sheet;
+const tagline = step(1180);
+
+export const OPENING = {
+  /** A beat on the splash frame, so the hand-off is never cut short. */
+  hold: 60,
+  theme: step(0, 200),
+  gather: step(0, 200),
+  form: step(90, 150),
+  lift: step(130, 200),
+  fall: step(330, LAND_AT - 330),
+  land: step(LAND_AT, 140),
+  ripples: [step(LAND_AT), step(LAND_AT + 110)],
+  splash: step(LAND_AT),
+  splashFade: step(LAND_AT + 180, 200),
+  bloom: step(LAND_AT),
+  drops,
+  settle: step(ringDone - 60, 240),
+  letters: [...OPENING_NAME].map((_, i) => step(740 + i * LETTER_GAP, 220)),
+  tagline,
+  /** Everything is in place; a short, still moment before the app appears. */
+  end: tagline.delay + tagline.duration + 220,
+} as const;
+
+/** Fading into the app. With Reduce motion nothing moves: just a quick cross-fade. */
+export function exitDuration(reduceMotion: boolean): number {
+  return reduceMotion ? motion.press : motion.sheet;
+}

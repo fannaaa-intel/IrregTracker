@@ -25,6 +25,21 @@ Read this after PLAN.md, CLAUDE.md, docs/DESIGN.md and docs/HEALTH_RULES.md.
 - Typecheck, lint (0 warnings), Prettier and all tests pass; Android bundles with `npx expo export`.
 - PLAN.md §8 privacy boxes are unticked until the encryption is checked on a real phone.
 
+## Round 12 (Dec 23, new mark, opening and update note, runtime 1.2.0)
+
+- New mark, opening animation (DESIGN.md §4.14, §6). JS only, so it ships with `eas update`; no
+  migration, no new dependency; app.json only gains `extra.whatsNew`.
+- The app icon, notification icon and native splash image are native: they change with the **next
+  APK**. Until then the old logo shows for a moment before the new opening takes over.
+- The opening now starts at once and covers loading; it leaves when fonts and storage are ready.
+  The native splash's default 400 ms fade is cut to 100 ms (it lay over the animation).
+- "Hey, there's a new update · Featuring … Tap to update." is a **local** notification
+  (`updates/update-note.ts`). **Before every `eas update`, change `extra.whatsNew` in app.json**: it
+  completes "Featuring …", max 80 characters, no health words (lock screen). Posted
+  when an update has downloaded. Tapping it restarts into the new version. It can't appear while
+  the app hasn't been opened: checks still only run while it's open (CLAUDE.md §1.1).
+- Not yet seen on a phone: the animation's smoothness, the note and its tap.
+
 ## Round 11 (Dec 22, reminders and tags, JS only, runtime 1.2.0)
 
 - Tapping a cycle reminder opens the right place (`reminders/tap-hooks.ts`, `tapTarget`): today's

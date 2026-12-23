@@ -6,7 +6,7 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { DatabaseErrorScreen } from '@/components/DatabaseErrorScreen';
@@ -21,12 +21,15 @@ import { CycleRemindersSync } from '@/features/reminders/components/CycleReminde
 import { KindNotesSync } from '@/features/reminders/components/KindNotesSync';
 import { ReminderTaps } from '@/features/reminders/components/ReminderTaps';
 import { UpdateBanner } from '@/features/updates/components/UpdateBanner';
+import { UpdateNoteTaps } from '@/features/updates/components/UpdateNoteTaps';
 import { UpdateRow } from '@/features/updates/components/UpdateRow';
 import { useAutoUpdateCheck, useRecoveryUpdateCheck } from '@/features/updates/hooks';
 import { useReduceMotion, useThemeColors } from '@/theme';
 
-// Keep the splash screen up until fonts are loaded and the encrypted DB has opened (or failed).
+// Keep the splash screen up until the opening animation can take over, then let go of it quickly:
+// its default slow fade would lie over the start of the animation as a frozen logo.
 SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 100, fade: true });
 // Light / dark choice applies before the first frame, so the app never flashes the wrong theme.
 applyStoredAppearance();
 loadHolidayLook();
@@ -45,19 +48,10 @@ export default function RootLayout() {
   useRecoveryUpdateCheck(dbState.status === 'error');
   const fontsReady = fontsLoaded || fontError !== null;
   const ready = fontsReady && dbState.status !== 'opening';
-  // The opening animation covers the app from the moment the native splash hides.
+  // The opening animation covers the app from the native splash until fonts are loaded and the
+  // encrypted DB has opened (or failed).
   const [opening, setOpening] = useState(true);
   const endOpening = useCallback(() => setOpening(false), []);
-
-  useEffect(() => {
-    if (ready) {
-      SplashScreen.hideAsync();
-    }
-  }, [ready]);
-
-  if (!fontsReady || dbState.status === 'opening') {
-    return null;
-  }
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
@@ -75,7 +69,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      {dbState.status === 'error' ? (
+      {!fontsReady || dbState.status === 'opening' ? null : dbState.status === 'error' ? (
         <DatabaseErrorScreen kind={dbState.kind}>
           <UpdateRow />
         </DatabaseErrorScreen>
@@ -107,7 +101,15 @@ export default function RootLayout() {
           <CycleRemindersSync />
         </DatabaseProvider>
       )}
-      {opening ? <OpeningOverlay onDone={endOpening} /> : null}
+      <UpdateNoteTaps />
+      {opening ? (
+        <OpeningOverlay
+          ready={ready}
+          fontsReady={fontsReady}
+          onShown={() => SplashScreen.hide()}
+          onDone={endOpening}
+        />
+      ) : null}
       <AppearanceFader />
     </ThemeProvider>
   );

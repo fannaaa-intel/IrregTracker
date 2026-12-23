@@ -96,7 +96,7 @@ Use these sparingly. One or two per screen is enough.
 6. **Line icons**: `lucide-react-native`, stroke width 1.5, size 22, color `textMuted` (or `primary` when active).
 7. **Empty states**: one small blob + one friendly sentence ("Nothing logged yet. Tap a day to start.").
 
-8. **Soft feminine accents** (owner request, Nov 18, 2026): a simple five-petal `Flower` and a four-point `Sparkle` (`src/components/Ornaments.tsx`), drawn in `blush`/`petal`. A small flower sits beside each screen title, three tiny sparkles around the Home ring and the opening ring, a flower on "Today's note". Hearts mark sex days only. One or two accents per screen, always decorative (hidden from screen readers).
+8. **Soft feminine accents** (owner request, Nov 18, 2026): a simple five-petal `Flower` and a four-point `Sparkle` (`src/components/Ornaments.tsx`), drawn in `blush`/`petal`. A small flower sits beside each screen title, three tiny sparkles around the Home ring, a flower on "Today's note". Hearts mark sex days only. One or two accents per screen, always decorative (hidden from screen readers).
 9. **Today's note** (Home): a soft blush-to-white wash card with a petal bar feel and the day's kind-note phrase.
 10. **Phase chip** (Home): one pill under the ring that changes with the cycle ("Period day 2", "Possible fertile day", "Period likely in 4–9 days"). Fertile kinds use `fertile` + `calm`.
 
@@ -104,6 +104,8 @@ Use these sparingly. One or two per screen is enough.
 12. **Home order** (Nov 19, 2026): week strip → ring + phase chip → one big log button ("Log period", "Log today's flow" or "Edit today", with today's log as a caption) → at most one card (a check-in question, else a flag, else the monthly backup reminder) → next period. The phase and fertile cards fold into "More about this cycle", except on a possible fertile day, when the fertile card (with its "not contraception" line) stays in view.
 
 13. **Log several days** (Calendar, Nov 19, 2026): "Log several days" selects days, then a bottom bar asks what to add: Period (flow), Symptoms (added to what's there, nothing removed) or Discharge. One save, one transaction, then a dark `UndoBar` ("Added cramps to 3 days." · Undo) for 7 s. Tall pickers scroll inside the bar so the calendar stays visible.
+
+14. **The mark** (owner, Dec 23, 2026): seven drops chasing each other round a ring, each fuller than the last, for the days of a cycle building up. It replaces the calendar logo. Drawn from numbers in `features/opening/mark.ts`, soft pink to `primary`, the same colors in every theme. The splash image and icons are rendered from it with `node scripts/render-brand.mjs`; never edit those PNGs by hand.
 
 Avoid: cartoon characters, glitter, gradients across whole screens, busy flower patterns, and stock "feminine" clip-art. The UW study found users disliked pink, flowery *wallpaper*; we keep pink and the small ornaments as *accents*.
 
@@ -135,7 +137,7 @@ Avoid: cartoon characters, glitter, gradients across whole screens, busy flower 
 - Durations: 150 ms (press), 250 ms (sheet/modal). Ease-out.
 - Haptics: light impact on logging a day; nothing else.
 - Respect `AccessibilityInfo.isReduceMotionEnabled`. When it's on, there's no blob drift and no ring animation.
-- **Opening** (~1.3 s): blobs bloom, the cycle ring draws around the logo with its window arc and two sparkles, the name and promise rise, then a soft fade into the app. Each motion ≤ 250 ms.
+- **Opening** (Dec 23, 2026, just under 2 s, plays while the app loads): the mark's drops swirl into one drop, it hops, falls and splashes (ripples, droplets, corner blobs bloom), the ring grows back drop by drop, the name rises letter by letter, then you pass through the ring into the app. Each motion ≤ 250 ms, all on one native clock (`features/opening/track.ts`). If loading takes longer the ring sways very slowly. Reduce Motion: a quick fade.
 - **Screens**: content rises in once with a 60 ms stagger (`FadeIn`). The Home ring's arc sweeps in; a small dot marks today.
 - **Ambient**: only very slow drifts (Home blob ~10 s, welcome blobs ~9 s, welcome pictures orbit/float). **No pulsing** anywhere (owner decision), with one exception: the holiday tree's lights twinkle (owner, Dec 16, 2026; §8).
 - **Welcome cards**: pictures keep a calm loop while their card is showing, text rises in line by line, a petal pill slides between the page dots.

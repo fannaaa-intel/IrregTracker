@@ -2,103 +2,100 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { Blob } from '@/components/Blob';
-import {
-  darkColors,
-  lightColors,
-  spacing,
-  typography,
-  useReduceMotion,
-  useThemeColors,
-} from '@/theme';
+import { darkColors, lightColors, spacing, useReduceMotion, useThemeColors } from '@/theme';
 
 import { getPhoneSchemeAtLaunch } from '../../appearance/store';
-import { OPENING_NAME, OPENING_TAGLINE, openingTimeline, type Step } from '../timeline';
-import { OpeningRing, RING_SIZE, rise } from './OpeningRing';
+import { useLoop } from '../../seasonal/use-loop';
+import { MARK_SIZE } from '../mark';
+import { exitDuration, OPENING } from '../timeline';
+import { easeOutBack, tween } from '../track';
+import { OpeningMark } from './OpeningMark';
+import { OpeningName } from './OpeningName';
 
 const BLOB = 280;
+const SWAY_MS = 9000;
 
-type Props = { onDone: () => void };
-
-const easeOut = Easing.out(Easing.cubic);
-const timing = (value: Animated.Value, step: Step, native = true) =>
-  Animated.timing(value, {
-    toValue: 1,
-    delay: step.delay,
-    duration: step.duration,
-    easing: easeOut,
-    useNativeDriver: native,
-  });
+type Props = {
+  /** The app underneath can be shown (fonts loaded, storage opened or failed). */
+  ready: boolean;
+  /** Text waits for its font, so it never flashes in the phone's own one. */
+  fontsReady: boolean;
+  /** The first frame is laid out: the native splash can go. */
+  onShown: () => void;
+  onDone: () => void;
+};
 
 /**
- * Opening animation (DESIGN.md §4, §6): picks up from the native splash frame, blooms two soft
- * blobs, draws the cycle ring around the logo, lifts the name and tagline into place, then
- * fades into the app. Decorative only: hidden from screen readers, and a quick fade with Reduce
- * motion on.
+ * Opening animation (DESIGN.md §4, §6), played while the app loads underneath. One native clock
+ * drives every part (track.ts), so a busy start can't make it stutter. If loading takes longer,
+ * the finished picture keeps swaying softly until the app is ready. Decorative only: hidden from
+ * screen readers, and a quick fade with Reduce motion on.
  */
-export function OpeningOverlay({ onDone }: Props) {
+export function OpeningOverlay({ ready, fontsReady, onShown, onDone }: Props) {
   const colors = useThemeColors();
   const reduceMotion = useReduceMotion();
-  // Animated values live in state (created once), so render never reads a ref.
-  const [v] = useState(() => ({
-    bloom: new Animated.Value(0),
-    ring: new Animated.Value(0),
-    window: new Animated.Value(0),
-    name: new Animated.Value(0),
-    tagline: new Animated.Value(0),
-    exit: new Animated.Value(0),
-    bgMix: new Animated.Value(0),
-  }));
+  const sway = useLoop(SWAY_MS);
+  const [clock] = useState(() => new Animated.Value(0));
+  const [exit] = useState(() => new Animated.Value(0));
+  const [played, setPlayed] = useState(false);
   // The native splash follows the phone's theme; ease from it into the app's chosen theme.
   const splashBg = getPhoneSchemeAtLaunch() === 'dark' ? darkColors.bg : lightColors.bg;
 
   useEffect(() => {
-    if (reduceMotion === null) return;
-    const t = openingTimeline(reduceMotion);
-    const animation = Animated.parallel([
-      timing(v.bgMix, { delay: 0, duration: 200 }, false),
-      ...(reduceMotion
-        ? []
-        : [
-            timing(v.bloom, t.bloom),
-            timing(v.ring, t.ring, false),
-            timing(v.window, t.window, false),
-            timing(v.name, t.name),
-            timing(v.tagline, t.tagline),
-          ]),
-      timing(v.exit, t.exit),
-    ]);
-    const start = setTimeout(() => {
-      animation.start(({ finished }) => {
-        if (finished) onDone();
-      });
-    }, t.hold);
-    return () => {
-      clearTimeout(start);
-      animation.stop();
-    };
-  }, [reduceMotion, v, onDone]);
+    if (reduceMotion !== false) return;
+    const play = Animated.timing(clock, {
+      toValue: OPENING.end,
+      duration: OPENING.end,
+      delay: OPENING.hold,
+      easing: Easing.linear, // each part has its own curve
+      useNativeDriver: true,
+    });
+    play.start(({ finished }) => {
+      if (finished) setPlayed(true);
+    });
+    return () => play.stop();
+  }, [reduceMotion, clock]);
 
-  const fadeOut = v.exit.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
-  const lift = v.exit.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] });
+  const leaving = ready && (reduceMotion === true || played);
+  useEffect(() => {
+    if (!leaving) return;
+    const leave = Animated.timing(exit, {
+      toValue: 1,
+      duration: exitDuration(reduceMotion === true),
+      easing: Easing.in(Easing.quad),
+      useNativeDriver: true,
+    });
+    leave.start(({ finished }) => {
+      if (finished) onDone();
+    });
+    return () => leave.stop();
+  }, [leaving, reduceMotion, exit, onDone]);
+
   const bloom = {
-    opacity: v.bloom,
-    transform: [{ scale: v.bloom.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }],
+    opacity: clock.interpolate(tween(0, 1, OPENING.bloom)),
+    transform: [{ scale: clock.interpolate(tween(0.5, 1, OPENING.bloom, easeOutBack)) }],
   };
   return (
     <Animated.View
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[StyleSheet.absoluteFill, styles.center, { opacity: fadeOut }]}
+      onLayout={onShown}
+      style={[
+        StyleSheet.absoluteFill,
+        styles.center,
+        {
+          backgroundColor: colors.bg,
+          opacity: exit.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+        },
+      ]}
     >
       <Animated.View
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundColor: v.bgMix.interpolate({
-              inputRange: [0, 1],
-              outputRange: [splashBg, colors.bg],
-            }),
+            backgroundColor: splashBg,
+            opacity: clock.interpolate(tween(1, 0, OPENING.theme)),
           },
         ]}
       />
@@ -109,20 +106,10 @@ export function OpeningOverlay({ onDone }: Props) {
         <Blob size={BLOB * 0.8} style={styles.blobInner} />
       </Animated.View>
 
-      <OpeningRing ring={v.ring} window={v.window} lift={lift} />
+      {/* With Reduce motion the ring only fades; it doesn't grow past you. */}
+      <OpeningMark clock={clock} sway={sway} exit={reduceMotion === true ? clock : exit} />
 
-      <View style={styles.below}>
-        <Animated.Text
-          style={[typography.title, styles.text, { color: colors.text }, rise(v.name)]}
-        >
-          {OPENING_NAME}
-        </Animated.Text>
-        <Animated.Text
-          style={[typography.body, styles.text, { color: colors.textMuted }, rise(v.tagline)]}
-        >
-          {OPENING_TAGLINE}
-        </Animated.Text>
-      </View>
+      <View style={styles.below}>{fontsReady ? <OpeningName clock={clock} /> : null}</View>
     </Animated.View>
   );
 }
@@ -155,11 +142,8 @@ const styles = StyleSheet.create({
     top: '50%',
     left: spacing.xl,
     right: spacing.xl,
-    marginTop: RING_SIZE / 2 + spacing.xl,
+    marginTop: MARK_SIZE / 2 + spacing.xl,
     alignItems: 'center',
     gap: spacing.sm,
-  },
-  text: {
-    textAlign: 'center',
   },
 });
