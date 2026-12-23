@@ -299,6 +299,7 @@ Show one gentle card at a time on Home, dismissible, with a "Why am I seeing thi
 - [x] CLAUDE.md §1.1 exception approved by the owner
 - [x] `eas.json` preview profile (APK, channel `preview`); bundle ID `com.fannaaa.cycle`
 - [x] Expo login, project linked (`@sersi07/cycle-tracker`), EAS Update url set
+- [x] Phone notification when an update has downloaded, tap to update (Dec 23; local, no push server)
 - [ ] First cloud APK → Google Drive
 - [ ] Verify on her phone: app opens offline; a test update arrives between 8 PM and 12 AM
 

@@ -13,6 +13,33 @@ export const CHECK_EVERY_MS = 30 * 60 * 1000;
 export type UpdateStatus =
   'idle' | 'unavailable' | 'checking' | 'downloading' | 'ready' | 'latest' | 'error';
 
+/** The phone notification for a downloaded update. */
+export const UPDATE_NOTE_ID = 'app-update';
+export const WHATS_NEW_MAX = 80;
+
+const field = (value: unknown, key: string): unknown =>
+  typeof value === 'object' && value !== null ? (value as Record<string, unknown>)[key] : undefined;
+
+/**
+ * What the new version brings: `extra.whatsNew` in app.json, which travels inside the update's own
+ * manifest, so reading it needs no extra request. Null when missing or too long to show whole.
+ */
+export function whatsNewFrom(manifest: unknown): string | null {
+  const config = field(field(manifest, 'extra'), 'expoClient');
+  const text = field(field(config, 'extra'), 'whatsNew');
+  if (typeof text !== 'string') return null;
+  const clean = text.trim().replace(/\.$/, '');
+  return clean === '' || clean.length > WHATS_NEW_MAX ? null : clean;
+}
+
+/** The note's text. It can show on a lock screen, so `whatsNew` stays neutral (CLAUDE.md §1.6). */
+export function updateNoteText(whatsNew: string | null): { title: string; body: string } {
+  return {
+    title: "Hey, there's a new update",
+    body: whatsNew === null ? 'Tap to update.' : `Featuring ${whatsNew}. Tap to update.`,
+  };
+}
+
 /** `hour` is 0–23 on the phone's clock. */
 export function inUpdateWindow(hour: number): boolean {
   return hour >= UPDATE_WINDOW.fromHour && hour < UPDATE_WINDOW.toHour;

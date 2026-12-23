@@ -33,5 +33,8 @@ npx eas-cli@latest build -p android --profile preview   # new APK (native change
 npx eas-cli@latest update --channel preview -m "what changed"   # JS-only fix, reaches her phone 8 PM–12 AM
 ```
 
+Before each update, change `extra.whatsNew` in app.json. The phone's notification reads
+"Featuring <whatsNew>. Tap to update." Keep it short and free of health words (lock screens).
+
 An update only reaches APKs with the same `version` in app.json (runtime = app version). Bump
 `version` and `android.versionCode` only when a new APK is needed.

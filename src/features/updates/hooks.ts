@@ -1,3 +1,4 @@
+import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
@@ -7,9 +8,11 @@ import {
   checkForAppUpdate,
   getUpdateStatus,
   lastUpdateCheck,
+  restartIntoUpdate,
   updatesAvailable,
 } from './app-update';
-import { shouldAutoCheck } from './logic';
+import { shouldAutoCheck, UPDATE_NOTE_ID } from './logic';
+import { clearUpdateNote } from './update-note';
 
 /**
  * Mounted once in the root layout. When the app opens or comes back to the front between 8 PM and
@@ -43,4 +46,29 @@ export function useRecoveryUpdateCheck(active: boolean): void {
   useEffect(() => {
     if (active && updatesAvailable() && getUpdateStatus() === 'idle') void checkForAppUpdate();
   }, [active]);
+}
+
+/**
+ * Tapping the update note restarts into the downloaded version. If the app was closed, opening
+ * it has already loaded that version, so there is nothing left to do. Any note still in the tray
+ * when the app starts is out of date for the same reason, and is taken away.
+ */
+export function useUpdateNoteTaps(): void {
+  const response = Notifications.useLastNotificationResponse();
+
+  useEffect(() => {
+    clearUpdateNote().catch(() => undefined); // nothing to take away
+  }, []);
+
+  useEffect(() => {
+    if (response?.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    if (response.notification.request.identifier !== UPDATE_NOTE_ID) return;
+    // Handled once: the restarted app must not see the same tap again.
+    try {
+      Notifications.clearLastNotificationResponse();
+    } catch {
+      // Not in every installed version; updating matters more.
+    }
+    if (getUpdateStatus() === 'ready') restartIntoUpdate();
+  }, [response]);
 }

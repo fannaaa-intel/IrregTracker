@@ -1,4 +1,13 @@
-import { CHECK_EVERY_MS, inUpdateWindow, shouldAutoCheck, updateStatusText } from './logic';
+import appJson from '../../../app.json';
+import {
+  CHECK_EVERY_MS,
+  inUpdateWindow,
+  shouldAutoCheck,
+  updateNoteText,
+  updateStatusText,
+  WHATS_NEW_MAX,
+  whatsNewFrom,
+} from './logic';
 
 const NOW = 1_000_000_000_000;
 
@@ -55,5 +64,34 @@ describe('updateStatusText', () => {
     expect(updateStatusText('ready', '1.0.0', true)).toBe('New version ready. Tap to restart');
     expect(updateStatusText('latest', '1.0.0', true)).toContain('latest version');
     expect(updateStatusText('error', '1.0.0', true)).not.toMatch(/!/);
+  });
+});
+
+describe('the update note', () => {
+  const manifest = (whatsNew: unknown) => ({ extra: { expoClient: { extra: { whatsNew } } } });
+
+  it('says what is new', () => {
+    expect(updateNoteText(whatsNewFrom(manifest(' a new logo. ')))).toEqual({
+      title: "Hey, there's a new update",
+      body: 'Featuring a new logo. Tap to update.',
+    });
+  });
+
+  it.each([undefined, null, {}, { extra: {} }, manifest(3), manifest('  ')])(
+    'still works when the update does not say (%#)',
+    (value) => {
+      expect(updateNoteText(whatsNewFrom(value)).body).toBe('Tap to update.');
+    },
+  );
+
+  it('leaves out text too long to show whole (boundary)', () => {
+    expect(whatsNewFrom(manifest('a'.repeat(WHATS_NEW_MAX)))).not.toBeNull();
+    expect(whatsNewFrom(manifest('a'.repeat(WHATS_NEW_MAX + 1)))).toBeNull();
+  });
+
+  it('app.json says what is new, in words that are fine on a lock screen (CLAUDE.md §1.6)', () => {
+    const text = whatsNewFrom({ extra: { expoClient: appJson.expo } });
+    expect(text).not.toBeNull();
+    expect(text).not.toMatch(/period|cycle|fertil|ovulat|flow|symptom|sex|bleed|pregnan|cramp/i);
   });
 });

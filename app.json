@@ -73,6 +73,7 @@
       "reactCompiler": true
     },
     "extra": {
+      "whatsNew": "a new logo and a livelier opening screen",
       "eas": {
         "projectId": "601e0cbe-9783-422c-acaf-009f9cc945bc"
       },

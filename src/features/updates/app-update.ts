@@ -7,7 +7,8 @@
 import * as Updates from 'expo-updates';
 import { useSyncExternalStore } from 'react';
 
-import type { UpdateStatus } from './logic';
+import { whatsNewFrom, type UpdateStatus } from './logic';
+import { showUpdateNote } from './update-note';
 
 type State = { status: UpdateStatus; bannerDismissed: boolean };
 
@@ -76,6 +77,10 @@ export async function checkForAppUpdate(): Promise<void> {
     setState({ status: 'downloading' });
     await Updates.fetchUpdateAsync();
     setState({ status: 'ready', bannerDismissed: false });
+    // The banner still shows if the phone can't post the note.
+    showUpdateNote(whatsNewFrom(found.manifest)).catch(() =>
+      console.warn('The update note could not be shown.'),
+    );
   } catch {
     // No details logged: an offline phone is normal, not a fault (CLAUDE.md §1.3).
     setState({ status: 'error' });
